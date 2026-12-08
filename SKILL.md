@@ -29,6 +29,11 @@ Use Voxell Forge (`https://api.voxell.ai`) to diagnose and fix retrieval quality
 - [`skills/fix-narrow-cone-embeddings/SKILL.md`](./skills/fix-narrow-cone-embeddings/SKILL.md): Eliminate narrow-cone cosine collapse on legal contracts and code monorepos.
 - [`skills/pgvector-matryoshka-no-rerank-tax/SKILL.md`](./skills/pgvector-matryoshka-no-rerank-tax/SKILL.md): Fit `pgvector` HNSW `< 2,000d` limits with `Turbo` (`1024d`, `$0/forever`) or `Pro` (`256..2560d`, `$0.25/1M` tokens) and drop external per-query reranker fees.
 - [`skills/mcp-context-firewall/SKILL.md`](./skills/mcp-context-firewall/SKILL.md): Cut coding-agent prompt token burn by `>85%` over Streamable HTTP MCP.
+- [`skills/cmmc-cui-nist-vpc-rag/SKILL.md`](./skills/cmmc-cui-nist-vpc-rag/SKILL.md): Zero-egress CMMC 2.0, DFARS/CUI, and NIST AI 600-1 RAG on a single AWS Marketplace GPU (`Forge Local`).
+- [`skills/federal-far-rfp-contradiction-xray/SKILL.md`](./skills/federal-far-rfp-contradiction-xray/SKILL.md): Audit FAR/DFARS solicitation amendments and ATO packages (`Voxell Coherence` `Recall = 1.0000`).
+- [`skills/hipaa-ephi-zero-egress-rag/SKILL.md`](./skills/hipaa-ephi-zero-egress-rag/SKILL.md): HIPAA 45 CFR 164, VA, and public-health ePHI backfills via `Forge Local Unlimited Embedder` (`RateLimitExempt`).
+- [`skills/nasa-aerospace-defense-manuals/SKILL.md`](./skills/nasa-aerospace-defense-manuals/SKILL.md): NASA NTRS & ITAR aerospace sustainment manuals paired with `Lux Sync` on AWS Marketplace.
+- [`skills/uspto-sbir-prior-art-rag/SKILL.md`](./skills/uspto-sbir-prior-art-rag/SKILL.md): USPTO patent claim & SBIR/STTR prior-art search up to 20M vectors on one VPC GPU.
 
 ## 3. Credential Acquisition & Upgrade Ladder
 

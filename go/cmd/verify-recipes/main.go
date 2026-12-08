@@ -165,6 +165,35 @@ func main() {
 	}
 	fmt.Printf("[PASS] Recipe 05 (MCP Context Firewall /mcp/try): resolved cloudflare-workers in %v\n", d4.Round(time.Millisecond))
 
+	// 5. Recipes 06-10: Public-Sector & AWS Marketplace Federal Spaces (NIST, HIPAA, NASA, USPTO, EU AI Act)
+	govSpaces := []struct {
+		recipe string
+		slug   string
+		query  string
+	}{
+		{"Recipe 06 (CMMC / NIST AI 600-1)", "nist-ai-rmf", "confabulation provenance controls"},
+		{"Recipe 07 (FAR / Regulatory Audit)", "eu-ai-act", "Articles 9 10 12 data governance"},
+		{"Recipe 08 (HIPAA 45 CFR 164 ePHI)", "hipaa-security-rule", "45 CFR 164.312 technical safeguards"},
+		{"Recipe 09 (NASA Aerospace Manuals)", "nasa_technical_reports", "thermal protection shield anomaly"},
+		{"Recipe 10 (USPTO Prior-Art Claims)", "uspto_patents", "independent claim apparatus method"},
+	}
+	for _, gs := range govSpaces {
+		gRaw, gd, gErr := postJSON(client, apiBase+"/s/"+gs.slug+"/mcp", mcpHeaders, map[string]any{
+			"jsonrpc": "2.0",
+			"id":      10,
+			"method":  "tools/call",
+			"params": map[string]any{
+				"name":      "search_verified_docs",
+				"arguments": map[string]any{"query": gs.query, "top_k": 1},
+			},
+		})
+		if gErr != nil || !strings.Contains(string(gRaw), "Verified Passages") {
+			fmt.Fprintf(os.Stderr, "[FAIL] %s (%s): %v\n", gs.recipe, gs.slug, gErr)
+			os.Exit(1)
+		}
+		fmt.Printf("[PASS] %s (%s): verified citation in %v\n", gs.recipe, gs.slug, gd.Round(time.Millisecond))
+	}
+
 	// 5. Optional Free Turbo 1024d Embeddings check when FORGE_API_KEY is present
 	if apiKey := strings.TrimSpace(os.Getenv("FORGE_API_KEY")); apiKey != "" {
 		embRaw, d5, err := postJSON(client, apiBase+"/v1/embeddings", map[string]string{

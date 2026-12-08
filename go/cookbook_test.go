@@ -35,8 +35,8 @@ func TestNotebooksValidAndColabReady(t *testing.T) {
 			ipynbs = append(ipynbs, e.Name())
 		}
 	}
-	if len(ipynbs) != 5 {
-		t.Fatalf("expected 5 .ipynb files, got %d (%v)", len(ipynbs), ipynbs)
+	if len(ipynbs) != 10 {
+		t.Fatalf("expected 10 .ipynb files, got %d (%v)", len(ipynbs), ipynbs)
 	}
 
 	tmpPyDir := t.TempDir()

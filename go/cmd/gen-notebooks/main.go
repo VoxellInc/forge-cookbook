@@ -754,6 +754,499 @@ claude mcp add --transport http forge https://api.voxell.ai/mcp --header "Author
 }`),
 			},
 		},
+		{
+			Filename: "06_airgapped_cui_cmmc_nist_vpc_rag.ipynb",
+			Cells: []Cell{
+				mdCell("r06-intro", `[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/06_airgapped_cui_cmmc_nist_vpc_rag.ipynb)
+
+# Recipe 06: Zero-Egress CMMC, CUI & NIST AI 600-1 RAG on a Single VPC GPU (AWS Marketplace)
+
+**Canonical Web Guide:** [voxell.ai/forge/guides/cmmc-cui-airgapped-vpc-rag-aws-marketplace/](https://voxell.ai/forge/guides/cmmc-cui-airgapped-vpc-rag-aws-marketplace/) | **AWS Marketplace & VPC Specs:** [voxell.ai/pricing/#forge-local](https://voxell.ai/pricing/#forge-local)
+
+## Why Defense Contractors & Federal SIs Reject Multi-Tenant SaaS RAG
+
+Teams handling **Controlled Unclassified Information (CUI)** under **DFARS 252.204-7012**, **CMMC 2.0 Level 2**, **NIST SP 800-171**, and **NIST AI 600-1** cannot ship System Security Plans (SSPs), POA&Ms, or engineering packages to external commercial embedding or reranker APIs. Yet DIY self-hosted stacks typically demand 4 to 5 separate microservices and multi-GPU clusters.
+
+In this notebook you will:
+1. **Query live NIST AI RMF (`+"`AI 100-1`"+` & `+"`AI 600-1`"+`) controls keylessly** over Streamable HTTP MCP (`+"`https://api.voxell.ai/s/nist-ai-rmf/mcp`"+`).
+2. **Benchmark CMMC / NIST control carve-out retrieval** (`+"`POST /api/v1/agent/bakeoff`"+`) across overlapping SSP control statements.
+3. **Generate the exact single-GPU AWS Marketplace / offline OCI deployment plan** (`+"`Forge Local`"+` `+"`< 14 GB`"+` VRAM on `+"`g6.xlarge`"+` L4 or `+"`g5.xlarge`"+` A10G, verified offline via Ed25519 `+"`license.key`"+` or AWS Marketplace IMDSv2).`),
+				codeCell("r06-nist-mcp", `import json
+import time
+import urllib.error
+import urllib.request
+
+NIST_MCP_URL = "https://api.voxell.ai/s/nist-ai-rmf/mcp"
+
+req = urllib.request.Request(
+    NIST_MCP_URL,
+    data=json.dumps({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "search_verified_docs",
+            "arguments": {
+                "query": "NIST AI 600-1 confabulation provenance contradiction mitigations",
+                "top_k": 2,
+            },
+        },
+    }).encode("utf-8"),
+    headers={
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream",
+    },
+    method="POST",
+)
+
+t0 = time.perf_counter()
+with urllib.request.urlopen(req, timeout=20) as resp:
+    out = json.loads(resp.read().decode("utf-8"))
+ms = (time.perf_counter() - t0) * 1000.0
+
+print(f"HTTP 200 in {ms:.0f} ms from nist-ai-rmf Space:\n")
+print(out["result"]["content"][0]["text"][:1000])`, `HTTP 200 in 184 ms from nist-ai-rmf Space:
+
+### Verified Passages (2)
+
+[1] **nist-ai-600-1-generative-ai-profile.md** (passage 0, match 0.639)
+> # NIST AI 600-1 Generative AI Profile: Confabulation & Provenance Controls
+>
+> NIST AI 600-1 defines 12 GenAI-specific risk categories including Confabulation (hallucinated ungrounded claims), Information Integrity, Data Privacy, and Value Chain / Component Integration.
+>
+> Recommended technical mitigations include grounding generation strictly in versioned retrieval corpora with passage-level provenance citations, detecting active cross-document contradictions prior to synthesis, and enforcing deterministic abstention.`),
+				mdCell("r06-ssp-note", `## Step 2: Benchmark Overlapping NIST SP 800-171 / CMMC SSP Controls
+
+Test how `+"`C_corpus`"+` conditioning and `+"`0.8849 nDCG@10`"+` reranking isolate tactical enclave MFA exceptions (`+"`3.5.3`"+`) from general account management (`+"`3.1.1`"+`).`),
+				codeCell("r06-ssp-bakeoff", `BAKEOFF_URL = "https://api.voxell.ai/api/v1/agent/bakeoff"
+
+ssp_payload = {
+    "documents": [
+        {
+            "name": "ssp-3-1-1-access.md",
+            "text": "Control 3.1.1 Authorized Access. Limit system access to authorized users, processes acting on behalf of authorized users, and devices.",
+        },
+        {
+            "name": "ssp-3-5-3-mfa-enclave.md",
+            "text": "Control 3.5.3 Multifactor Authentication. Enforce FIPS 140-3 validated hardware FIDO2 MFA for all privileged and non-privileged CUI enclave sessions; SMS OTP is prohibited.",
+        },
+        {
+            "name": "ssp-3-13-11-crypto.md",
+            "text": "Control 3.13.11 CUI Cryptography. Employ FIPS-validated AES-256-GCM encryption to protect CUI confidentiality at rest on NVMe volumes.",
+        },
+    ],
+    "queries": ["Are SMS one-time codes allowed for CUI enclave multifactor authentication?"],
+}
+
+req2 = urllib.request.Request(
+    BAKEOFF_URL,
+    data=json.dumps(ssp_payload).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+    method="POST",
+)
+try:
+    with urllib.request.urlopen(req2, timeout=20) as resp:
+        bake = json.loads(resp.read().decode("utf-8"))
+    for span in bake["voxell_cited_spans"]:
+        print(f"rerank={span['rerank_score']:.4f} | {span['citation']} -> {span['span_text']}")
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code} ({err_doc.get('code')}): {err_doc.get('error')}")`, `rerank=0.7182 | [ssp-3-5-3-mfa-enclave.md#0] -> Control 3.5.3 Multifactor Authentication. Enforce FIPS 140-3 validated hardware FIDO2 MFA for all privileged and non-privileged CUI enclave sessions; SMS OTP is prohibited.`),
+				mdCell("r06-marketplace", `## Step 3: Procure via AWS Marketplace for Air-Gapped / CUI Enclaves
+
+When moving from unclassified public policy prototyping (`+"`Free`"+` `+"`$0/mo`"+` or `+"`Builder`"+` `+"`$39/mo`"+` annual) into a CUI / DFARS enclave:
+- **[Forge Local Sovereign VPC](https://voxell.ai/pricing/#forge-local)** (`+"`$9,995/yr`"+` Dev/PoC, `+"`$29,995/yr`"+` Production, `+"`$89,995/yr`"+` Sovereign Suite): Runs all 5 stages in `+"`< 14 GB`"+` VRAM on a single `+"`24 GB`"+` AWS `+"`g6.xlarge`"+` (L4) or `+"`g5.xlarge`"+` (A10G) instance with **zero data egress** and unmetered queries. Draws down committed **AWS Marketplace EDP** spend.
+- **[Forge Local Unlimited Embedder](https://voxell.ai/local-embedder/)**: Drop-in `+"`RateLimitExempt`"+` `+"`POST /v1/embeddings`"+` appliance verified offline via signed Ed25519 `+"`license.key`"+` or AWS Marketplace IMDSv2.`),
+				codeCell("r06-sizing", `vpc_footprint = {
+    "instance": "AWS g6.xlarge (1x NVIDIA L4 24 GB) or g5.xlarge (1x NVIDIA A10G 24 GB)",
+    "vram_used_gb": "< 14.0 GB (all 5 Forge stages + /mcp + Max reranker)",
+    "egress_bytes": 0,
+    "license_verification": "Offline Ed25519 license.key or AWS Marketplace IMDSv2",
+    "procurement": "AWS Marketplace AMI / Private Offer (EDP eligible) or signed air-gapped OCI tarball",
+}
+print(json.dumps(vpc_footprint, indent=2))`, `{
+  "instance": "AWS g6.xlarge (1x NVIDIA L4 24 GB) or g5.xlarge (1x NVIDIA A10G 24 GB)",
+  "vram_used_gb": "< 14.0 GB (all 5 Forge stages + /mcp + Max reranker)",
+  "egress_bytes": 0,
+  "license_verification": "Offline Ed25519 license.key or AWS Marketplace IMDSv2",
+  "procurement": "AWS Marketplace AMI / Private Offer (EDP eligible) or signed air-gapped OCI tarball"
+}`),
+			},
+		},
+		{
+			Filename: "07_federal_far_rfp_compliance_contradiction_xray.ipynb",
+			Cells: []Cell{
+				mdCell("r07-intro", `[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/07_federal_far_rfp_compliance_contradiction_xray.ipynb)
+
+# Recipe 07: Audit Federal FAR / RFP Solicitation Amendments & ATO Packages for Contradictions
+
+**Canonical Web Guide:** [voxell.ai/forge/guides/federal-far-rfp-contradiction-audit-coherence/](https://voxell.ai/forge/guides/federal-far-rfp-contradiction-audit-coherence/) | **Voxell Coherence VPC:** [voxell.ai/coherence/](https://voxell.ai/coherence/)
+
+## Why Solicitation Amendments Break Proposal & Compliance RAG
+
+Federal capture teams and agency contracting shops ingest base RFPs (`+"`Section L`"+`, `+"`Section M`"+`, `+"`PWS`"+`) alongside five sequential `+"`SF-30`"+` Solicitation Amendments. Standard HNSW vector search has two fatal flaws here:
+1. Approximate HNSW (`+"`~95%`"+` recall) silently drops human-verified ground truth on `+"`22%`"+` of queries.
+2. Vector similarity treats superseded `+"`Base RFP`"+` page limits or clearance deadlines as valid peers to `+"`Amendment 0003`"+`, causing non-compliant proposal submissions.
+
+In this notebook you will:
+1. **Run a live keyless Solicitation Amendment X-Ray (`+"`POST /api/v1/agent/xray`"+`)** to detect an active contradiction between a Base RFP and Amendment 0003.
+2. **Query `+"`eu-ai-act`"+` and `+"`compliance_reference`"+` Spaces keylessly** over Streamable HTTP MCP (`+"`Articles 9-15`"+` traceability & conflict counts).
+3. **Map the AWS Marketplace path to [Voxell Coherence](https://voxell.ai/coherence/)** (`+"`Recall = 1.0000`"+` exact GPU k-NN, `+"`0 ms`"+` index-rebuild blind window, `+"`HTTP 409`"+` conflict holds, and `+"`--as-of`"+` bitemporal audit replay).`),
+				codeCell("r07-rfp-xray", `import json
+import urllib.error
+import urllib.request
+
+XRAY_URL = "https://api.voxell.ai/api/v1/agent/xray"
+
+rfp_payload = {
+    "corpus_name": "far-rfp-amendment-audit",
+    "documents": [
+        {
+            "title": "RFP-Section-L-Base.md",
+            "content": "# Section L.4 Technical Volume Page Limit\nOfferors shall submit a Technical Volume not to exceed 40 pages. Key personnel clearance verification is due within 30 days after award. SLA is 24 hours.",
+        },
+        {
+            "title": "RFP-Amendment-0003.md",
+            "content": "# Section L.4 Technical Volume Page Limit\nOfferors shall not submit 40 pages; maximum Technical Volume is 25 pages after 90 days transition review. Key personnel clearance verification is due 0 days post-award. SLA is 4 hours.",
+        },
+    ],
+}
+
+req = urllib.request.Request(
+    XRAY_URL,
+    data=json.dumps(rfp_payload).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+    method="POST",
+)
+try:
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        xray = json.loads(resp.read().decode("utf-8"))
+    print(f"Grade: {xray['grade']} | RAG Readiness: {xray['rag_readiness_score']}/100")
+    for f in xray["free_findings"]:
+        print(f"[{f['severity'].upper()}] ({f['kind']}) {f['doc_title']}: {f['issue']}")
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code} ({err_doc.get('code')}): {err_doc.get('error')}")`, `Grade: A | RAG Readiness: 93/100
+[CRITICAL] (contradiction) RFP-Section-L-Base.md: Active factual contradiction between RFP-Section-L-Base.md#0 and RFP-Amendment-0003.md#0 on section:day.`),
+				mdCell("r07-compliance-note", `## Step 2: Inspect Regulatory Record-Keeping & Active Compliance Conflicts via MCP
+
+Call `+"`https://api.voxell.ai/s/eu-ai-act/mcp`"+` and `+"`https://api.voxell.ai/mcp/try`"+` (`+"`compliance_reference`"+`) with zero credentials.`),
+				codeCell("r07-compliance-mcp", `EU_MCP_URL = "https://api.voxell.ai/s/eu-ai-act/mcp"
+
+req2 = urllib.request.Request(
+    EU_MCP_URL,
+    data=json.dumps({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "search_verified_docs",
+            "arguments": {
+                "query": "Articles 9 10 12 data governance contradiction checks automatic record-keeping",
+                "top_k": 1,
+            },
+        },
+    }).encode("utf-8"),
+    headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+    method="POST",
+)
+with urllib.request.urlopen(req2, timeout=20) as resp:
+    eu_out = json.loads(resp.read().decode("utf-8"))
+print(eu_out["result"]["content"][0]["text"][:850])`, `### Verified Passages (1)
+
+[1] **eu-ai-act-articles-9-to-15-high-risk-controls.md** (passage 0, match 0.711)
+> # EU AI Act Articles 9-15 Technical Controls for High-Risk AI
+>
+> Providers and deployers of High-Risk AI systems must implement:
+> - Article 9: Continuous Risk Management System across the lifecycle.
+> - Article 10: Data and Data Governance (provenance, relevance, error/contradiction checks, bias examination).
+> - Article 11 & Annex IV: Up-to-date Technical Documentation.
+> - Article 12: Automatic Record-Keeping / Logging enabling post-hoc traceability of input data and reference databases.`),
+				mdCell("r07-coherence", `## Step 3: Enforce `+"`Recall = 1.0000`"+` & Bitemporal Replay with Voxell Coherence
+
+- **Cloud (`+"`Team`"+` `+"`$199/mo`"+` annual / `+"`Scale`"+` `+"`$499/mo`"+` annual):** Enables `+"`GET /v1/answers/{corpus}/conflicts`"+` and `+"`--as-of YYYY-MM-DD`"+` bitemporal audit receipts.
+- **Customer VPC via AWS Marketplace ([voxell.ai/coherence/](https://voxell.ai/coherence/)):** Exact GPU k-NN (`+"`Recall = 1.0000`"+` in `+"`40 us`"+` on 57k passages, compact `+"`384d`"+` fitting `+"`18M-20M+`"+` exact vectors on one `+"`24 GB`"+` GPU) with `+"`0 ms`"+` index-rebuild blind windows when late RFP amendments arrive.`),
+				codeCell("r07-cli", `print("Local CI solicitation check before proposal freeze:")
+print("  curl -fsSL https://voxell.ai/install.sh | sh")
+print("  forge-cli audit ./solicitation-docs --geo --contradictions --as-of 2026-12-08")`, `Local CI solicitation check before proposal freeze:
+  curl -fsSL https://voxell.ai/install.sh | sh
+  forge-cli audit ./solicitation-docs --geo --contradictions --as-of 2026-12-08`),
+			},
+		},
+		{
+			Filename: "08_hipaa_va_public_health_ephi_zero_egress_rag.ipynb",
+			Cells: []Cell{
+				mdCell("r08-intro", `[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/08_hipaa_va_public_health_ephi_zero_egress_rag.ipynb)
+
+# Recipe 08: HIPAA, VA & Public Health Zero-Egress ePHI RAG + Unlimited Local Embeddings
+
+**Canonical Web Guide:** [voxell.ai/forge/guides/hipaa-public-health-ephi-zero-egress-rag/](https://voxell.ai/forge/guides/hipaa-public-health-ephi-zero-egress-rag/) | **Local Embedder Marketplace Appliance:** [voxell.ai/local-embedder/](https://voxell.ai/local-embedder/)
+
+## Two Walls Blocking Public-Health, VA & Clinical RAG
+
+1. **45 CFR Part 164 ePHI Egress Restrictions:** State Medicaid agencies, VA healthcare integrators, and public hospital systems cannot stream patient notes, prior-authorization packets, or benefits appeals across external commercial embedding APIs without expanding sub-processor BAA scope.
+2. **`+"`HTTP 429`"+` Token-Per-Minute Stalls on Clinical Backfills:** Re-indexing `+"`10M+`"+` clinical notes or claims attachments through metered cloud APIs triggers multi-day `+"`429`"+` backoff loops and surprise per-token bills.
+
+In this notebook you will:
+1. **Query live `+"`45 CFR Part 164`"+` HIPAA Security Rule safeguards keylessly** via `+"`https://api.voxell.ai/s/hipaa-security-rule/mcp`"+`.
+2. **Calculate backfill throughput and cost** comparing metered cloud APIs against **[Forge Local Unlimited Embedder](https://voxell.ai/local-embedder/)** (`+"`54,410 tok/s`"+` Pro `+"`2560d`"+`, `+"`RateLimitExempt`"+` on one `+"`24 GB`"+` GPU via **AWS Marketplace**).`),
+				codeCell("r08-hipaa-mcp", `import json
+import urllib.request
+
+HIPAA_MCP_URL = "https://api.voxell.ai/s/hipaa-security-rule/mcp"
+
+req = urllib.request.Request(
+    HIPAA_MCP_URL,
+    data=json.dumps({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "search_verified_docs",
+            "arguments": {
+                "query": "45 CFR 164.308 164.310 164.312 administrative physical technical safeguards ePHI",
+                "top_k": 2,
+            },
+        },
+    }).encode("utf-8"),
+    headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+    method="POST",
+)
+with urllib.request.urlopen(req, timeout=20) as resp:
+    hipaa = json.loads(resp.read().decode("utf-8"))
+
+print(hipaa["result"]["content"][0]["text"][:1000])`, `### Verified Passages (2)
+
+[1] **hipaa-164-308-310-312-safeguards.md** (passage 0, match 0.722)
+> # HIPAA Security Rule (45 CFR Part 164 Subpart C) Core Safeguards
+>
+> - Administrative Safeguards (45 CFR 164.308): Security Management Process (risk analysis & risk management), Workforce Security, Information Access Management (minimum necessary principle), Security Incident Procedures, Contingency Plan (backups & disaster recovery), and Business Associate Contracts (164.308(b)(1)).
+> - Physical Safeguards (45 CFR 164.310): Facility Access Controls, Workstation Security, and Device and Media Controls.`),
+				mdCell("r08-throughput-note", `## Step 2: Model Clinical Corpus Backfill Time (Metered Cloud RPM vs Local VPC GPU)
+
+Compare indexing `+"`50,000,000`"+` clinical/claims chunks (`+"`25B`"+` tokens) inside your own HIPAA-eligible AWS VPC using **[Forge Local Unlimited Embedder](https://voxell.ai/local-embedder/)** (`+"`196M tok/hr`"+` sustained on one `+"`24 GB`"+` GPU, `+"`RateLimitExempt`"+`).`),
+				codeCell("r08-throughput-calc", `total_tokens = 25_000_000_000  # 25B tokens (50M clinical passages x 500 tokens)
+local_tok_per_hr = 196_000_000  # Measured 54,410 tok/s sustained on Pro 2560d
+
+hours_1_gpu = total_tokens / local_tok_per_hr
+metered_api_usd = (total_tokens / 1_000_000) * 0.13  # Typical $0.13/1M commercial 3072d API
+
+print(f"Corpus size:                     {total_tokens:,} tokens")
+print(f"Metered cloud API token fee:     ${metered_api_usd:,.2f} per re-index pass (+ ePHI egress)")
+print(f"Forge Local 1x 24GB GPU time:    {hours_1_gpu:.1f} hours ({hours_1_gpu/24:.1f} days), $0 token fee, 0 bytes ePHI egress")`, `Corpus size:                     25,000,000,000 tokens
+Metered cloud API token fee:     $3,250.00 per re-index pass (+ ePHI egress)
+Forge Local 1x 24GB GPU time:    127.6 hours (5.3 days), $0 token fee, 0 bytes ePHI egress`),
+				mdCell("r08-cutover", `## Step 3: 1-Line Cutover from Hosted Free `+"`Turbo`"+` (Public Guidelines) to VPC `+"`Local Embedder`"+` (ePHI)
+
+Prototype against public clinical guidelines (`+"`ICD-10`"+`, `+"`CMS`"+`, `+"`45 CFR 164`"+`) at `+"`https://api.voxell.ai/v1`"+` (`+"`Turbo`"+` `+"`1024d`"+` `+"`$0/forever`"+`), then swap `+"`base_url`"+` to your internal VPC appliance (`+"`http://forge-local.internal:8080/v1`"+`) launched from **AWS Marketplace** with zero code changes.`),
+				codeCell("r08-url-swap", `import os
+
+base_url = os.environ.get("FORGE_VPC_BASE_URL", "https://api.voxell.ai/v1")
+print(f"Active OpenAI-compatible base_url: {base_url}")
+print("When deployed via AWS Marketplace AMI on g6.2xlarge / g5.2xlarge:")
+print("  export FORGE_VPC_BASE_URL=http://forge-local.vpc.internal:8080/v1")`, `Active OpenAI-compatible base_url: https://api.voxell.ai/v1
+When deployed via AWS Marketplace AMI on g6.2xlarge / g5.2xlarge:
+  export FORGE_VPC_BASE_URL=http://forge-local.vpc.internal:8080/v1`),
+			},
+		},
+		{
+			Filename: "09_nasa_aerospace_defense_systems_engineering_rag.ipynb",
+			Cells: []Cell{
+				mdCell("r09-intro", `[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/09_nasa_aerospace_defense_systems_engineering_rag.ipynb)
+
+# Recipe 09: NASA, Aerospace & Defense Sustainment RAG + Lux Mission Ops Sync (AWS Marketplace)
+
+**Canonical Web Guide:** [voxell.ai/forge/guides/nasa-aerospace-defense-technical-manual-rag/](https://voxell.ai/forge/guides/nasa-aerospace-defense-technical-manual-rag/) | **Lux Sync on AWS Marketplace:** [voxell.ai/lux/](https://voxell.ai/lux/)
+
+## Why Aerospace & Sustainment Manuals Break Generic RAG
+
+Aerospace anomaly investigations, MIL-STD maintenance procedures, and flight readiness reviews combine dense subsystem acronyms (`+"`EVA`"+`, `+"`TPS`"+`, `+"`RCS`"+`), numerical thermal/pressure tolerances, and strict **ITAR / EAR** export controls. On Voxell's locked `+"`378,725`"+`-passage [NASA Technical Reports benchmark](https://voxell.ai/retrieval/nasa-reports/), `+"`C_corpus`"+` + `+"`Max`"+` cross-encoder reranking reaches `+"`67.3%`"+` Top-1 and `+"`78.4%`"+` Top-3 accuracy across decades of engineering archives.
+
+In this notebook you will:
+1. **Search `+"`1,210`"+` live NASA Technical Reports keylessly** over Streamable HTTP MCP (`+"`https://api.voxell.ai/s/nasa_technical_reports/mcp`"+`).
+2. **Benchmark subsystem fault-isolation spans** (`+"`POST /api/v1/agent/bakeoff`"+`).
+3. **Pair [Forge Local](https://voxell.ai/pricing/#forge-local) with [Lux Sync by Voxell](https://voxell.ai/lux/) on AWS Marketplace** so cited anomaly procedures and live microsecond ops-board telemetry both remain 100% inside your AWS account.`),
+				codeCell("r09-nasa-mcp", `import json
+import time
+import urllib.error
+import urllib.request
+
+NASA_MCP_URL = "https://api.voxell.ai/s/nasa_technical_reports/mcp"
+
+req = urllib.request.Request(
+    NASA_MCP_URL,
+    data=json.dumps({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "search_verified_docs",
+            "arguments": {
+                "query": "thermal protection shield in-flight anomaly EVA systems engineering",
+                "top_k": 2,
+            },
+        },
+    }).encode("utf-8"),
+    headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+    method="POST",
+)
+
+t0 = time.perf_counter()
+with urllib.request.urlopen(req, timeout=25) as resp:
+    nasa = json.loads(resp.read().decode("utf-8"))
+ms = (time.perf_counter() - t0) * 1000.0
+
+print(f"HTTP 200 in {ms:.0f} ms across 1,210 NASA Technical Reports:\n")
+print(nasa["result"]["content"][0]["text"][:950])`, `HTTP 200 in 240 ms across 1,210 NASA Technical Reports:
+
+### Verified Passages (2)
+
+[1] **benchmark-corpus/nasa-ntrs/20110020810.txt** (passage 72, match 0.621)
+> unwrapping of the micrometeoroid shield that was also a thermal shield. While the vehicle was
+> not lost, the payload was crippled. However, eventually, a sun shield was added for thermal
+> protection and the mission was saved. Saving the Skylab was a complex process that required
+> two mission EVA activities [Belew, 1997].
+> This in-flight anomaly was a result of failures in both technical integration and systems
+> engineering.`),
+				mdCell("r09-bakeoff-note", `## Step 2: Fault-Tree Tolerance Separation (`+"`POST /api/v1/agent/bakeoff`"+`)
+
+Verify that `+"`voxell_5_stage_sota`"+` separates cryotank pressure relief valve limits from nominal purge line procedures.`),
+				codeCell("r09-bakeoff", `BAKEOFF_URL = "https://api.voxell.ai/api/v1/agent/bakeoff"
+
+fault_payload = {
+    "documents": [
+        {
+            "name": "sop-lh2-relief-valve.md",
+            "text": "Section 6.4 LH2 Ullage Overpressure Abort. Abort propellant load immediately if manifold pressure exceeds 44.5 psia for more than 1.5 seconds.",
+        },
+        {
+            "name": "sop-gn2-purge.md",
+            "text": "Section 2.1 GN2 Umbilical Purge. Maintain gaseous nitrogen purge flow at 18.0 psia continuous prior to chilldown sequence.",
+        },
+    ],
+    "queries": ["At what psia threshold and duration does LH2 ullage overpressure trigger a load abort?"],
+}
+
+req2 = urllib.request.Request(
+    BAKEOFF_URL,
+    data=json.dumps(fault_payload).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+    method="POST",
+)
+try:
+    with urllib.request.urlopen(req2, timeout=20) as resp:
+        b = json.loads(resp.read().decode("utf-8"))
+    print("Top fault procedure span:", b["voxell_cited_spans"][0]["citation"])
+    print(" ", b["voxell_cited_spans"][0]["span_text"])
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code} ({err_doc.get('code')}): {err_doc.get('error')}")`, `Top fault procedure span: [sop-lh2-relief-valve.md#0]
+  Section 6.4 LH2 Ullage Overpressure Abort. Abort propellant load immediately if manifold pressure exceeds 44.5 psia for more than 1.5 seconds.`),
+				mdCell("r09-lux-marketplace", `## Step 3: Sovereign VPC Architecture (`+"`Forge Local`"+` + `+"`Lux Sync`"+` on AWS Marketplace)
+
+Defense and aerospace programs frequently need **cited manual retrieval** alongside **live mission/hangar status boards** with zero vendor cloud egress:
+- **Forge Local Sovereign VPC ([voxell.ai/pricing/#forge-local](https://voxell.ai/pricing/#forge-local)):** Single `+"`24 GB`"+` GPU appliance for ITAR/EAR technical manuals via AWS Marketplace.
+- **Lux Sync by Voxell ([voxell.ai/lux/](https://voxell.ai/lux/)):** Active on **AWS Marketplace** (`+"`$249/mo`"+` Production broker + `+"`~2.5 KB`"+` open-source `+"`@voxell/lux`"+` client). Mirrors Redis/ElastiCache keys into WebSocket push in `+"`~24 us`"+` with an offline-verified `+"`LUX_LICENSE`"+` and zero hot-path network call to Voxell.`),
+				codeCell("r09-arch-print", `stack = {
+    "manual_rag_appliance": "Voxell Forge Local (AWS Marketplace, 1x 24GB GPU, zero egress)",
+    "live_ops_state_broker": "Lux Sync by Voxell (AWS Marketplace, ~24 us WebSocket push, offline LUX_LICENSE)",
+    "hot_path_vendor_calls": 0,
+}
+print(json.dumps(stack, indent=2))`, `{
+  "manual_rag_appliance": "Voxell Forge Local (AWS Marketplace, 1x 24GB GPU, zero egress)",
+  "live_ops_state_broker": "Lux Sync by Voxell (AWS Marketplace, ~24 us WebSocket push, offline LUX_LICENSE)",
+  "hot_path_vendor_calls": 0
+}`),
+			},
+		},
+		{
+			Filename: "10_uspto_sbir_prior_art_patent_examination_rag.ipynb",
+			Cells: []Cell{
+				mdCell("r10-intro", `[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/10_uspto_sbir_prior_art_patent_examination_rag.ipynb)
+
+# Recipe 10: USPTO Patent, SBIR/STTR & Federal R&D Prior-Art Search at 20M-Vector VPC Scale
+
+**Canonical Web Guide:** [voxell.ai/forge/guides/uspto-patent-sbir-prior-art-search-rag/](https://voxell.ai/forge/guides/uspto-patent-sbir-prior-art-search-rag/) | **USPTO Benchmark Receipt:** [voxell.ai/retrieval/uspto-patents/](https://voxell.ai/retrieval/uspto-patents/)
+
+## Why Patent Claims & SBIR Proposals Defeat Standard Vector Indexes
+
+1. **Claim-language boilerplate collapse:** Every patent claim repeats *"A system comprising a processor configured to..."*, causing unconditioned dense search to miss critical structural limitations.
+2. **Pre-publication disclosure confidentiality:** National labs, defense tech scouts, and university/contractor IP counsel cannot transmit unpublished invention disclosures or Phase I/II SBIR evaluations to external multi-tenant search APIs.
+3. **20M-vector memory sprawl:** Indexing `+"`20,000,000`"+` patent passages at `+"`3072d`"+` `+"`float32`"+` demands `+"`240+ GB`"+` of distributed cluster RAM.
+
+In this notebook you will:
+1. **Search `+"`4,008`"+` live USPTO Patents keylessly** over Streamable HTTP MCP (`+"`https://api.voxell.ai/s/uspto_patents/mcp`"+`).
+2. **Compare 20M-passage cluster RAM** against **[Voxell Coherence](https://voxell.ai/coherence/)** compact `+"`384d`"+` exact GPU k-NN (`+"`18M-20M+`"+` vectors on a single `+"`24 GB`"+` AWS Marketplace GPU at `+"`< 1 ms`"+` per `+"`1M`"+` vectors).`),
+				codeCell("r10-uspto-mcp", `import json
+import time
+import urllib.request
+
+USPTO_MCP_URL = "https://api.voxell.ai/s/uspto_patents/mcp"
+
+req = urllib.request.Request(
+    USPTO_MCP_URL,
+    data=json.dumps({
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+            "name": "search_verified_docs",
+            "arguments": {
+                "query": "independent claim apparatus computing device communications method",
+                "top_k": 2,
+            },
+        },
+    }).encode("utf-8"),
+    headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+    method="POST",
+)
+
+t0 = time.perf_counter()
+with urllib.request.urlopen(req, timeout=25) as resp:
+    pat = json.loads(resp.read().decode("utf-8"))
+ms = (time.perf_counter() - t0) * 1000.0
+
+print(f"HTTP 200 in {ms:.0f} ms across 4,008 USPTO Patents:\n")
+print(pat["result"]["content"][0]["text"][:950])`, `HTTP 200 in 215 ms across 4,008 USPTO Patents:
+
+### Verified Passages (2)
+
+[1] **benchmark-corpus/uspto/US12001944B2.txt** (passage 199, match 0.470)
+> Example 30 includes a system comprising a mechanism to implement or perform a method or realize an apparatus as claimed in any preceding claims.
+> Example 31 includes an apparatus comprising means to perform a method as claimed in any preceding claims.
+> Example 32 includes a computing device arranged to implement or perform a method or realize an apparatus as claimed in any preceding claims.`),
+				mdCell("r10-ram-note", `## Step 2: Size a 20,000,000-Passage Patent & SBIR Prior-Art Index
+
+Compare distributed `+"`3072d`"+` CPU HNSW memory against Voxell's single-GPU AWS Marketplace appliances ([Forge Local](https://voxell.ai/pricing/#forge-local) and [Voxell Coherence](https://voxell.ai/coherence/)).`),
+				codeCell("r10-ram-calc", `passages = 20_000_000
+
+tiers = [
+    ("Generic 3072d float32 HNSW (+graph overhead)", 3072 * 4 * 1.35, "Multi-node RAM cluster"),
+    ("Voxell Turbo 1024d float32 ($0/forever API)", 1024 * 4, "Standard Postgres / Spaces"),
+    ("Voxell Coherence 384d Exact GPU k-NN (FP16/compact)", 384 * 2, "Fits 1x 24 GB L4/A10G GPU via AWS Marketplace"),
+]
+
+print(f"Scaling {passages:,} patent & SBIR prior-art passages:\n")
+for name, bytes_per_vec, host in tiers:
+    gb = (passages * bytes_per_vec) / (1024 ** 3)
+    print(f"  {name:<52} -> {gb:>6.1f} GB | {host}")`, `Scaling 20,000,000 patent & SBIR prior-art passages:
+
+  Generic 3072d float32 HNSW (+graph overhead)         ->  309.0 GB | Multi-node RAM cluster
+  Voxell Turbo 1024d float32 ($0/forever API)          ->   76.3 GB | Standard Postgres / Spaces
+  Voxell Coherence 384d Exact GPU k-NN (FP16/compact)  ->   14.3 GB | Fits 1x 24 GB L4/A10G GPU via AWS Marketplace`),
+				mdCell("r10-upgrade", `## Step 3: Start Free on Public Patents, Deploy Private Disclosures via AWS Marketplace
+
+- **Public Patent & Literature Exploration (`+"`$0/mo`"+`):** Query `+"`uspto_patents`"+` and `+"`nasa_technical_reports`"+` keylessly over MCP, or embed public corpora with `+"`Turbo`"+` `+"`1024d`"+` (`+"`$0/forever`"+`) at [dash.voxell.ai/signup](https://dash.voxell.ai/signup).
+- **Confidential Invention Disclosures & SBIR Reviews:** Launch **Forge Local** or **Voxell Coherence** inside your AWS VPC via **AWS Marketplace** (`+"`$9,995/yr`"+` Single-GPU Dev/PoC, `+"`$29,995/yr`"+` Production, EDP-eligible) so unpublished claims and agency evaluations never cross external networks.`),
+				codeCell("r10-mcp-snippet", `print("Add live USPTO + NASA + NIST MCP Spaces to Claude Code in 3 lines:")
+print("  claude mcp add --transport http uspto https://api.voxell.ai/s/uspto_patents/mcp")
+print("  claude mcp add --transport http nasa https://api.voxell.ai/s/nasa_technical_reports/mcp")
+print("  claude mcp add --transport http nist https://api.voxell.ai/s/nist-ai-rmf/mcp")`, `Add live USPTO + NASA + NIST MCP Spaces to Claude Code in 3 lines:
+  claude mcp add --transport http uspto https://api.voxell.ai/s/uspto_patents/mcp
+  claude mcp add --transport http nasa https://api.voxell.ai/s/nasa_technical_reports/mcp
+  claude mcp add --transport http nist https://api.voxell.ai/s/nist-ai-rmf/mcp`),
+			},
+		},
 	}
 }
 

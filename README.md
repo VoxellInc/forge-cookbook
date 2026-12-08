@@ -4,7 +4,9 @@ Runnable Google Colab notebooks, Go verification CLIs, TypeScript examples, and 
 
 Every notebook in this repository runs **live against `https://api.voxell.ai` in cell 1 with zero API key**. When you are ready to index your own documents or generate unlimited `Turbo` 1024d embeddings at `$0`, claim a free key and `1` free Space at [dash.voxell.ai/signup](https://dash.voxell.ai/signup) (no credit card) or provision autonomously via [agents.voxell.ai/llms.txt](https://agents.voxell.ai/llms.txt).
 
-## 5 Pain-Driven Runnable Recipes
+## 10 Pain-Driven Runnable Recipes
+
+### Part I: Commercial RAG, Embeddings & Coding-Agent MCP (01 - 05)
 
 | # | Production Retrieval Failure | 1-Click Runnable Colab | Web Guide | Agent Skill |
 | :--- | :--- | :--- | :--- | :--- |
@@ -13,6 +15,16 @@ Every notebook in this repository runs **live against `https://api.voxell.ai` in
 | **03** | **Narrow-cone cosine collapse (`0.80+` similarity everywhere)** on legal contracts and Go/TypeScript monorepos | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/03_narrow_cone_anisotropy_legal_code.ipynb) | [Fix Narrow-Cone Collapse](https://voxell.ai/forge/guides/fix-narrow-cone-cosine-collapse-contracts-code/) | [`skills/fix-narrow-cone-embeddings`](./skills/fix-narrow-cone-embeddings/SKILL.md) |
 | **04** | **`pgvector` 2,000-dimension HNSW cap (`8191` bytes error) + `$1,400+/mo` external reranker tax** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/04_replace_rerank_tax_matryoshka_pgvector.ipynb) | [Matryoshka + pgvector Guide](https://voxell.ai/forge/guides/cut-reranker-bills-matryoshka-pgvector/) | [`skills/pgvector-matryoshka-no-rerank-tax`](./skills/pgvector-matryoshka-no-rerank-tax/SKILL.md) |
 | **05** | **Coding agents burn 25,000+ prompt tokens per turn** scraping raw HTML docs in Claude Code, Codex, and Cursor | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/05_mcp_context_firewall_coding_agents.ipynb) | [MCP Context Firewall Guide](https://voxell.ai/forge/guides/stop-mcp-context-window-burn-claude-cursor/) | [`skills/mcp-context-firewall`](./skills/mcp-context-firewall/SKILL.md) |
+
+### Part II: Government, Public-Sector & AWS Marketplace Sovereign VPC (06 - 10)
+
+| # | Regulated / Public-Sector Workload & AWS Marketplace Path | 1-Click Runnable Colab | Web Guide | Agent Skill |
+| :--- | :--- | :--- | :--- | :--- |
+| **06** | **CMMC 2.0, CUI & NIST AI 600-1 zero-egress RAG** -> **Forge Local** (`1x 24 GB` GPU via AWS Marketplace) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/06_airgapped_cui_cmmc_nist_vpc_rag.ipynb) | [CMMC / CUI VPC Guide](https://voxell.ai/forge/guides/cmmc-cui-airgapped-vpc-rag-aws-marketplace/) | [`skills/cmmc-cui-nist-vpc-rag`](./skills/cmmc-cui-nist-vpc-rag/SKILL.md) |
+| **07** | **Federal FAR / RFP solicitation amendments & ATO conflict audit** -> **Voxell Coherence** (`Recall = 1.0000` VPC) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/07_federal_far_rfp_compliance_contradiction_xray.ipynb) | [FAR / RFP Coherence Guide](https://voxell.ai/forge/guides/federal-far-rfp-contradiction-audit-coherence/) | [`skills/federal-far-rfp-contradiction-xray`](./skills/federal-far-rfp-contradiction-xray/SKILL.md) |
+| **08** | **HIPAA 45 CFR 164, VA & public-health zero-egress ePHI backfills** -> **Forge Local Unlimited Embedder** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/08_hipaa_va_public_health_ephi_zero_egress_rag.ipynb) | [HIPAA ePHI VPC Guide](https://voxell.ai/forge/guides/hipaa-public-health-ephi-zero-egress-rag/) | [`skills/hipaa-ephi-zero-egress-rag`](./skills/hipaa-ephi-zero-egress-rag/SKILL.md) |
+| **09** | **NASA NTRS (`1,210` reports), aerospace & ITAR manuals + mission ops** -> **Forge Local + Lux Sync** (AWS Marketplace) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/09_nasa_aerospace_defense_systems_engineering_rag.ipynb) | [NASA & Aerospace Guide](https://voxell.ai/forge/guides/nasa-aerospace-defense-technical-manual-rag/) | [`skills/nasa-aerospace-defense-manuals`](./skills/nasa-aerospace-defense-manuals/SKILL.md) |
+| **10** | **USPTO (`4,008` patents), SBIR/STTR & federal R&D prior-art at 20M-vector scale** -> **Coherence 384d + Forge Local** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/10_uspto_sbir_prior_art_patent_examination_rag.ipynb) | [USPTO & SBIR Prior-Art Guide](https://voxell.ai/forge/guides/uspto-patent-sbir-prior-art-search-rag/) | [`skills/uspto-sbir-prior-art-rag`](./skills/uspto-sbir-prior-art-rag/SKILL.md) |
 
 ---
 
