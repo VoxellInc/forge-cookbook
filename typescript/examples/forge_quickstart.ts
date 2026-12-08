@@ -26,8 +26,12 @@ async function runKeylessContradictionXray(): Promise<void> {
       ],
     }),
   });
-  if (!res.ok) throw new Error(`xray failed: HTTP ${res.status}`);
   const data = await res.json();
+  if (res.status === 429 && data?.code === "rate_limited") {
+    console.log("[1/3] Keyless X-Ray per-IP hourly guard active:", data.error);
+    return;
+  }
+  if (!res.ok) throw new Error(`xray failed: HTTP ${res.status}`);
   console.log("[1/3] Keyless X-Ray Grade:", data.grade, "RAG Readiness:", data.rag_readiness_score);
   console.log("      Findings:", JSON.stringify(data.free_findings, null, 2));
 }
