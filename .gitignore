@@ -6,5 +6,7 @@ __pycache__/
 .ipynb_checkpoints/
 node_modules/
 dist/
-verify-recipes
-gen-notebooks
+/verify-recipes
+/gen-notebooks
+/go/verify-recipes
+/go/gen-notebooks
