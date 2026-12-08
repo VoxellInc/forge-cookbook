@@ -37,12 +37,16 @@ async function runKeylessContradictionXray(): Promise<void> {
 }
 
 async function runKeylessSecEdgarMcp(): Promise<void> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream",
+  };
+  if (process.env.FORGE_API_KEY) {
+    headers["Authorization"] = `Bearer ${process.env.FORGE_API_KEY}`;
+  }
   const res = await fetch(`${FORGE_BASE}/s/sec_edgar_filings/mcp`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json, text/event-stream",
-    },
+    headers,
     body: JSON.stringify({
       jsonrpc: "2.0",
       id: 1,
@@ -56,8 +60,12 @@ async function runKeylessSecEdgarMcp(): Promise<void> {
       },
     }),
   });
-  if (!res.ok) throw new Error(`sec_edgar_filings MCP failed: HTTP ${res.status}`);
   const rpc = await res.json();
+  if (res.status === 429 && rpc?.error === "anonymous_rate_limited") {
+    console.log("[2/3] Keyless MCP per-IP hourly guard active:", rpc.message);
+    return;
+  }
+  if (!res.ok) throw new Error(`sec_edgar_filings MCP failed: HTTP ${res.status}`);
   const preview = String(rpc?.result?.content?.[0]?.text ?? "").slice(0, 360);
   console.log("[2/3] SEC EDGAR Keyless MCP Preview:\n", preview);
 }

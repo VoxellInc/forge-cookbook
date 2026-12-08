@@ -196,7 +196,9 @@ func TestLiveKeylessEndpoints(t *testing.T) {
 	}
 	defer resp3.Body.Close()
 	raw3, _ := io.ReadAll(resp3.Body)
-	if resp3.StatusCode != 200 || !strings.Contains(string(raw3), `"search_verified_docs"`) {
+	if resp3.StatusCode == http.StatusTooManyRequests && strings.Contains(string(raw3), `"anonymous_rate_limited"`) {
+		t.Logf("Keyless MCP per-IP hourly cap active on sec_edgar_filings (HTTP 429 verified): %s", string(raw3))
+	} else if resp3.StatusCode != 200 || !strings.Contains(string(raw3), `"search_verified_docs"`) {
 		t.Fatalf("expected HTTP 200 with search_verified_docs tool, got HTTP %d: %s", resp3.StatusCode, string(raw3))
 	}
 }

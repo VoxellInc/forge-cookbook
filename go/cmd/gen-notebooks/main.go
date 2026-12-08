@@ -99,11 +99,18 @@ In this notebook you will:
 2. **Run a live zero-key Retrieval Bake-Off** comparing row-shattered table chunks under vanilla cosine against structure-preserved table spans under Voxell's 5-stage pipeline (`+"`C_corpus`"+` conditioning + `+"`0.8849 nDCG@10`"+` Max reranking).
 3. **Connect your own PDFs** using your free `+"`Turbo`"+` (`+"`1024d`"+`, `+"`$0/forever`"+`) key and `+"`1`"+` free Space.`),
 				codeCell("r01-mcp-sec", `import json
+import os
 import time
 import urllib.error
 import urllib.request
 
 SEC_MCP_URL = "https://api.voxell.ai/s/sec_edgar_filings/mcp"
+headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+}
+if os.environ.get("FORGE_API_KEY"):
+    headers["Authorization"] = f"Bearer {os.environ['FORGE_API_KEY']}"
 
 payload = {
     "jsonrpc": "2.0",
@@ -121,21 +128,22 @@ payload = {
 req = urllib.request.Request(
     SEC_MCP_URL,
     data=json.dumps(payload).encode("utf-8"),
-    headers={
-        "Content-Type": "application/json",
-        "Accept": "application/json, text/event-stream",
-    },
+    headers=headers,
     method="POST",
 )
 
 t0 = time.perf_counter()
-with urllib.request.urlopen(req, timeout=25) as resp:
-    body = json.loads(resp.read().decode("utf-8"))
-elapsed_ms = (time.perf_counter() - t0) * 1000.0
-
-answer_md = body["result"]["content"][0]["text"]
-print(f"Status: HTTP 200 in {elapsed_ms:.0f} ms (zero API key, 2,010 SEC filings)\n")
-print(answer_md[:1200])`, `Status: HTTP 200 in 412 ms (zero API key, 2,010 SEC filings)
+try:
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    answer_md = body["result"]["content"][0]["text"]
+    print(f"Status: HTTP 200 in {elapsed_ms:.0f} ms (2,010 SEC filings)\n")
+    print(answer_md[:1200])
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code} ({err_doc.get('error') or err_doc.get('code')}): {err_doc.get('message') or err_doc.get('error')}")
+    print("Set free FORGE_API_KEY ($0/forever) to lift anonymous per-IP limits:", err_doc.get("create_key_url", "https://dash.voxell.ai/signup"))`, `Status: HTTP 200 in 412 ms (zero API key, 2,010 SEC filings)
 
 Based on the provided SEC Form 10-Q (Sources 1, 2, and 3), here is the comparison of segment revenue and operating income for the Second Quarter of 2026 vs. 2025 (dollars in millions):
 
@@ -305,7 +313,15 @@ Contradiction penalty: 12.5
 				mdCell("r02-mcp-note", `## Step 2: Inspect Conflict Counts Across Live Atlas Spaces (`+"`POST /mcp/try`"+`)
 
 Voxell Forge tracks active cross-document conflicts on every Space before an agent answers. Call `+"`resolve_library_id`"+` on `+"`https://api.voxell.ai/mcp/try`"+` to inspect conflict metadata on `+"`hr_handbook`"+` and `+"`compliance_reference`"+`.`),
-				codeCell("r02-mcp-code", `MCP_TRY_URL = "https://api.voxell.ai/mcp/try"
+				codeCell("r02-mcp-code", `import os
+
+MCP_TRY_URL = "https://api.voxell.ai/mcp/try"
+mcp_headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+}
+if os.environ.get("FORGE_API_KEY"):
+    mcp_headers["Authorization"] = f"Bearer {os.environ['FORGE_API_KEY']}"
 
 rpc_req = urllib.request.Request(
     MCP_TRY_URL,
@@ -318,18 +334,18 @@ rpc_req = urllib.request.Request(
             "arguments": {"query": "hr_handbook"},
         },
     }).encode("utf-8"),
-    headers={
-        "Content-Type": "application/json",
-        "Accept": "application/json, text/event-stream",
-    },
+    headers=mcp_headers,
     method="POST",
 )
-with urllib.request.urlopen(rpc_req, timeout=20) as resp:
-    resolved = json.loads(resp.read().decode("utf-8"))
-
-matches = resolved["result"]["structuredContent"]["matches"]
-for m in matches[:3]:
-    print(f"{m['library_id']}: {m['doc_count']} docs | active_conflicts={m['active_conflicts']} | {m['mcp_url']}")`, `hr_handbook: 5 docs | active_conflicts=30 | https://api.voxell.ai/s/hr_handbook/mcp`),
+try:
+    with urllib.request.urlopen(rpc_req, timeout=20) as resp:
+        resolved = json.loads(resp.read().decode("utf-8"))
+    matches = resolved["result"]["structuredContent"]["matches"]
+    for m in matches[:3]:
+        print(f"{m['library_id']}: {m['doc_count']} docs | active_conflicts={m['active_conflicts']} | {m['mcp_url']}")
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code}: {err_doc.get('message') or err_doc.get('error')}")`, `hr_handbook: 5 docs | active_conflicts=30 | https://api.voxell.ai/s/hr_handbook/mcp`),
 				mdCell("r02-upgrade", `## Step 3: Automate Policy Drift Protection in CI and Production
 
 - **Local & CI Pre-Merge (`+"`$0`"+`):** Install `+"`forge-cli`"+` (`+"`curl -fsSL https://voxell.ai/install.sh | sh`"+`) and run `+"`forge-cli audit ./docs --geo --contradictions`"+` in GitHub Actions to block conflicting markdown/PDF merges.
@@ -641,11 +657,19 @@ In this notebook you will:
 2. **Measure Token Firewall deflation (`+"`estimated_deflation_pct`"+`)** on raw documentation using `+"`POST /api/v1/agent/xray`"+`.
 3. **Copy 1-line MCP setup commands** for Claude Code, Codex CLI, Cursor, Windsurf, and autonomous agent provisioning via `+"`agents.voxell.ai`"+`.`),
 				codeCell("r05-mcp-resolve", `import json
+import os
+import urllib.error
 import urllib.request
 
 MCP_TRY_URL = "https://api.voxell.ai/mcp/try"
 
 def mcp_call(tool_name, arguments):
+    hdrs = {
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream",
+    }
+    if os.environ.get("FORGE_API_KEY"):
+        hdrs["Authorization"] = f"Bearer {os.environ['FORGE_API_KEY']}"
     req = urllib.request.Request(
         MCP_TRY_URL,
         data=json.dumps({
@@ -654,30 +678,31 @@ def mcp_call(tool_name, arguments):
             "method": "tools/call",
             "params": {"name": tool_name, "arguments": arguments},
         }).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json, text/event-stream",
-        },
+        headers=hdrs,
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
-resolved = mcp_call("resolve_library_id", {"query": "cloudflare"})
-sc = resolved["result"]["structuredContent"]
-print("Resolved Space:", sc["selected_library_id"], "->", sc["selected_mcp_url"])
+try:
+    resolved = mcp_call("resolve_library_id", {"query": "cloudflare"})
+    sc = resolved["result"]["structuredContent"]
+    print("Resolved Space:", sc["selected_library_id"], "->", sc["selected_mcp_url"])
 
-verified = mcp_call(
-    "query_verified_docs",
-    {
-        "library_id": sc["selected_library_id"],
-        "query": "Durable Objects SQLite storage alarm RPC",
-        "top_k": 2,
-    },
-)
-text = verified["result"]["content"][0]["text"]
-print(f"Returned compact verified context ({len(text)} chars):\n")
-print(text[:900])`, `Resolved Space: cloudflare-workers -> https://api.voxell.ai/s/cloudflare-workers/mcp
+    verified = mcp_call(
+        "query_verified_docs",
+        {
+            "library_id": sc["selected_library_id"],
+            "query": "Durable Objects SQLite storage alarm RPC",
+            "top_k": 2,
+        },
+    )
+    text = verified["result"]["content"][0]["text"]
+    print(f"Returned compact verified context ({len(text)} chars):\n")
+    print(text[:900])
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code}: {err_doc.get('message') or err_doc.get('error')}")`, `Resolved Space: cloudflare-workers -> https://api.voxell.ai/s/cloudflare-workers/mcp
 Returned compact verified context (1842 chars):
 
 Based on the verified Cloudflare Workers documentation:
@@ -772,11 +797,15 @@ In this notebook you will:
 2. **Benchmark CMMC / NIST control carve-out retrieval** (`+"`POST /api/v1/agent/bakeoff`"+`) across overlapping SSP control statements.
 3. **Generate the exact single-GPU AWS Marketplace / offline OCI deployment plan** (`+"`Forge Local`"+` `+"`< 14 GB`"+` VRAM on `+"`g6.xlarge`"+` L4 or `+"`g5.xlarge`"+` A10G, verified offline via Ed25519 `+"`license.key`"+` or AWS Marketplace IMDSv2).`),
 				codeCell("r06-nist-mcp", `import json
+import os
 import time
 import urllib.error
 import urllib.request
 
 NIST_MCP_URL = "https://api.voxell.ai/s/nist-ai-rmf/mcp"
+hdrs = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+if os.environ.get("FORGE_API_KEY"):
+    hdrs["Authorization"] = f"Bearer {os.environ['FORGE_API_KEY']}"
 
 req = urllib.request.Request(
     NIST_MCP_URL,
@@ -792,20 +821,20 @@ req = urllib.request.Request(
             },
         },
     }).encode("utf-8"),
-    headers={
-        "Content-Type": "application/json",
-        "Accept": "application/json, text/event-stream",
-    },
+    headers=hdrs,
     method="POST",
 )
 
 t0 = time.perf_counter()
-with urllib.request.urlopen(req, timeout=20) as resp:
-    out = json.loads(resp.read().decode("utf-8"))
-ms = (time.perf_counter() - t0) * 1000.0
-
-print(f"HTTP 200 in {ms:.0f} ms from nist-ai-rmf Space:\n")
-print(out["result"]["content"][0]["text"][:1000])`, `HTTP 200 in 184 ms from nist-ai-rmf Space:
+try:
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        out = json.loads(resp.read().decode("utf-8"))
+    ms = (time.perf_counter() - t0) * 1000.0
+    print(f"HTTP 200 in {ms:.0f} ms from nist-ai-rmf Space:\n")
+    print(out["result"]["content"][0]["text"][:1000])
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code}: {err_doc.get('message') or err_doc.get('error')}")`, `HTTP 200 in 184 ms from nist-ai-rmf Space:
 
 ### Verified Passages (2)
 
@@ -931,7 +960,12 @@ except urllib.error.HTTPError as e:
 				mdCell("r07-compliance-note", `## Step 2: Inspect Regulatory Record-Keeping & Active Compliance Conflicts via MCP
 
 Call `+"`https://api.voxell.ai/s/eu-ai-act/mcp`"+` and `+"`https://api.voxell.ai/mcp/try`"+` (`+"`compliance_reference`"+`) with zero credentials.`),
-				codeCell("r07-compliance-mcp", `EU_MCP_URL = "https://api.voxell.ai/s/eu-ai-act/mcp"
+				codeCell("r07-compliance-mcp", `import os
+
+EU_MCP_URL = "https://api.voxell.ai/s/eu-ai-act/mcp"
+hdrs = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+if os.environ.get("FORGE_API_KEY"):
+    hdrs["Authorization"] = f"Bearer {os.environ['FORGE_API_KEY']}"
 
 req2 = urllib.request.Request(
     EU_MCP_URL,
@@ -947,12 +981,16 @@ req2 = urllib.request.Request(
             },
         },
     }).encode("utf-8"),
-    headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+    headers=hdrs,
     method="POST",
 )
-with urllib.request.urlopen(req2, timeout=20) as resp:
-    eu_out = json.loads(resp.read().decode("utf-8"))
-print(eu_out["result"]["content"][0]["text"][:850])`, `### Verified Passages (1)
+try:
+    with urllib.request.urlopen(req2, timeout=20) as resp:
+        eu_out = json.loads(resp.read().decode("utf-8"))
+    print(eu_out["result"]["content"][0]["text"][:850])
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code}: {err_doc.get('message') or err_doc.get('error')}")`, `### Verified Passages (1)
 
 [1] **eu-ai-act-articles-9-to-15-high-risk-controls.md** (passage 0, match 0.711)
 > # EU AI Act Articles 9-15 Technical Controls for High-Risk AI
@@ -991,9 +1029,14 @@ In this notebook you will:
 1. **Query live `+"`45 CFR Part 164`"+` HIPAA Security Rule safeguards keylessly** via `+"`https://api.voxell.ai/s/hipaa-security-rule/mcp`"+`.
 2. **Calculate backfill throughput and cost** comparing metered cloud APIs against **[Forge Local Unlimited Embedder](https://voxell.ai/local-embedder/)** (`+"`54,410 tok/s`"+` Pro `+"`2560d`"+`, `+"`RateLimitExempt`"+` on one `+"`24 GB`"+` GPU via **AWS Marketplace**).`),
 				codeCell("r08-hipaa-mcp", `import json
+import os
+import urllib.error
 import urllib.request
 
 HIPAA_MCP_URL = "https://api.voxell.ai/s/hipaa-security-rule/mcp"
+hdrs = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+if os.environ.get("FORGE_API_KEY"):
+    hdrs["Authorization"] = f"Bearer {os.environ['FORGE_API_KEY']}"
 
 req = urllib.request.Request(
     HIPAA_MCP_URL,
@@ -1009,13 +1052,16 @@ req = urllib.request.Request(
             },
         },
     }).encode("utf-8"),
-    headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+    headers=hdrs,
     method="POST",
 )
-with urllib.request.urlopen(req, timeout=20) as resp:
-    hipaa = json.loads(resp.read().decode("utf-8"))
-
-print(hipaa["result"]["content"][0]["text"][:1000])`, `### Verified Passages (2)
+try:
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        hipaa = json.loads(resp.read().decode("utf-8"))
+    print(hipaa["result"]["content"][0]["text"][:1000])
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code}: {err_doc.get('message') or err_doc.get('error')}")`, `### Verified Passages (2)
 
 [1] **hipaa-164-308-310-312-safeguards.md** (passage 0, match 0.722)
 > # HIPAA Security Rule (45 CFR Part 164 Subpart C) Core Safeguards
@@ -1067,11 +1113,15 @@ In this notebook you will:
 2. **Benchmark subsystem fault-isolation spans** (`+"`POST /api/v1/agent/bakeoff`"+`).
 3. **Pair [Forge Local](https://voxell.ai/pricing/#forge-local) with [Lux Sync by Voxell](https://voxell.ai/lux/) on AWS Marketplace** so cited anomaly procedures and live microsecond ops-board telemetry both remain 100% inside your AWS account.`),
 				codeCell("r09-nasa-mcp", `import json
+import os
 import time
 import urllib.error
 import urllib.request
 
 NASA_MCP_URL = "https://api.voxell.ai/s/nasa_technical_reports/mcp"
+hdrs = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+if os.environ.get("FORGE_API_KEY"):
+    hdrs["Authorization"] = f"Bearer {os.environ['FORGE_API_KEY']}"
 
 req = urllib.request.Request(
     NASA_MCP_URL,
@@ -1087,17 +1137,20 @@ req = urllib.request.Request(
             },
         },
     }).encode("utf-8"),
-    headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+    headers=hdrs,
     method="POST",
 )
 
 t0 = time.perf_counter()
-with urllib.request.urlopen(req, timeout=25) as resp:
-    nasa = json.loads(resp.read().decode("utf-8"))
-ms = (time.perf_counter() - t0) * 1000.0
-
-print(f"HTTP 200 in {ms:.0f} ms across 1,210 NASA Technical Reports:\n")
-print(nasa["result"]["content"][0]["text"][:950])`, `HTTP 200 in 240 ms across 1,210 NASA Technical Reports:
+try:
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        nasa = json.loads(resp.read().decode("utf-8"))
+    ms = (time.perf_counter() - t0) * 1000.0
+    print(f"HTTP 200 in {ms:.0f} ms across 1,210 NASA Technical Reports:\n")
+    print(nasa["result"]["content"][0]["text"][:950])
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code}: {err_doc.get('message') or err_doc.get('error')}")`, `HTTP 200 in 240 ms across 1,210 NASA Technical Reports:
 
 ### Verified Passages (2)
 
@@ -1178,10 +1231,15 @@ In this notebook you will:
 1. **Search `+"`4,008`"+` live USPTO Patents keylessly** over Streamable HTTP MCP (`+"`https://api.voxell.ai/s/uspto_patents/mcp`"+`).
 2. **Compare 20M-passage cluster RAM** against **[Voxell Coherence](https://voxell.ai/coherence/)** compact `+"`384d`"+` exact GPU k-NN (`+"`18M-20M+`"+` vectors on a single `+"`24 GB`"+` AWS Marketplace GPU at `+"`< 1 ms`"+` per `+"`1M`"+` vectors).`),
 				codeCell("r10-uspto-mcp", `import json
+import os
 import time
+import urllib.error
 import urllib.request
 
 USPTO_MCP_URL = "https://api.voxell.ai/s/uspto_patents/mcp"
+hdrs = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+if os.environ.get("FORGE_API_KEY"):
+    hdrs["Authorization"] = f"Bearer {os.environ['FORGE_API_KEY']}"
 
 req = urllib.request.Request(
     USPTO_MCP_URL,
@@ -1197,17 +1255,20 @@ req = urllib.request.Request(
             },
         },
     }).encode("utf-8"),
-    headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+    headers=hdrs,
     method="POST",
 )
 
 t0 = time.perf_counter()
-with urllib.request.urlopen(req, timeout=25) as resp:
-    pat = json.loads(resp.read().decode("utf-8"))
-ms = (time.perf_counter() - t0) * 1000.0
-
-print(f"HTTP 200 in {ms:.0f} ms across 4,008 USPTO Patents:\n")
-print(pat["result"]["content"][0]["text"][:950])`, `HTTP 200 in 215 ms across 4,008 USPTO Patents:
+try:
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        pat = json.loads(resp.read().decode("utf-8"))
+    ms = (time.perf_counter() - t0) * 1000.0
+    print(f"HTTP 200 in {ms:.0f} ms across 4,008 USPTO Patents:\n")
+    print(pat["result"]["content"][0]["text"][:950])
+except urllib.error.HTTPError as e:
+    err_doc = json.loads(e.read().decode("utf-8"))
+    print(f"HTTP {e.code}: {err_doc.get('message') or err_doc.get('error')}")`, `HTTP 200 in 215 ms across 4,008 USPTO Patents:
 
 ### Verified Passages (2)
 
