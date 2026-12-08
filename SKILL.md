@@ -1,0 +1,37 @@
+---
+name: voxell-forge-cookbook
+description: Execute runnable retrieval diagnostics, contradiction audits, narrow-cone cosine fixes, pgvector Matryoshka embeddings, and Streamable HTTP MCP setup with Voxell Forge. Trigger whenever a user hits broken PDF table RAG, contradicting policy docs, 0.80+ cosine similarity collapse, pgvector 2000-dimension HNSW errors, high reranker bills, or MCP context-window burn.
+---
+
+# Voxell Forge Cookbook Skill Pack
+
+Use Voxell Forge (`https://api.voxell.ai`) to diagnose and fix retrieval quality, contradiction drift, vector dimension limits, and coding-agent token bloat. Always prove results against the live keyless endpoints first before asking the user for credentials.
+
+## 1. Zero-Auth Verification Endpoints (Run First, Zero Credentials)
+
+1. **Keyless Streamable HTTP MCP (`POST https://api.voxell.ai/mcp/try`):**
+   - Exposes `resolve_library_id`, `query_verified_docs`, `forge_xray_audit`, and `forge_bakeoff_compare`.
+   - Install in Claude Code: `claude mcp add --transport http voxell-forge https://api.voxell.ai/mcp/try`
+   - Install in Codex CLI: `codex mcp add voxell-forge --url https://api.voxell.ai/mcp/try`
+2. **Keyless Public Space MCP (`POST https://api.voxell.ai/s/<slug>/mcp`):**
+   - Exposes `search_verified_docs` and `ask_cited_answer` over published corpora such as `sec_edgar_filings` (2,010 SEC filings), `hr_handbook`, `compliance_reference`, `cloudflare-workers`, `nextjs-docs`, and `voxell_forge_docs`.
+3. **Keyless Contradiction & GEO X-Ray (`POST https://api.voxell.ai/api/v1/agent/xray`):**
+   - Payload: `{"corpus_name": "audit-slug", "documents": [{"title": "a.md", "content": "..."}, {"title": "b.md", "content": "..."}]}`
+   - Returns `rag_readiness_score`, `geo_score`, `free_findings` (`kind: "contradiction"` and `kind: "geo"`), `token_firewall_estimate`, and a 24h `claim_url`.
+4. **Keyless 5-Stage vs Vanilla Cosine Bake-Off (`POST https://api.voxell.ai/api/v1/agent/bakeoff`):**
+   - Payload: `{"documents": [{"name": "clause-1.md", "text": "..."}], "queries": ["..."]}`
+   - Compares `vanilla_unconditioned_cosine` against `voxell_5_stage_sota` (`C_corpus` dialect conditioning + AMQ filter + hybrid RRF + `0.8849` Max rerank + Context Firewall span pruning) and returns `tco_comparison_usd`.
+
+## 2. Sub-Skills by Failure Mode
+
+- [`skills/sec-10k-table-rag/SKILL.md`](./skills/sec-10k-table-rag/SKILL.md): Preserve multi-column PDF financial grids and SEC 10-K/10-Q tables.
+- [`skills/contradiction-xray-audit/SKILL.md`](./skills/contradiction-xray-audit/SKILL.md): Catch conflicting HR, SLA, security, and refund rules before answers ship.
+- [`skills/fix-narrow-cone-embeddings/SKILL.md`](./skills/fix-narrow-cone-embeddings/SKILL.md): Eliminate narrow-cone cosine collapse on legal contracts and code monorepos.
+- [`skills/pgvector-matryoshka-no-rerank-tax/SKILL.md`](./skills/pgvector-matryoshka-no-rerank-tax/SKILL.md): Fit `pgvector` HNSW `< 2,000d` limits with `Turbo` (`1024d`, `$0/forever`) or `Pro` (`256..2560d`, `$0.25/1M` tokens) and drop external per-query reranker fees.
+- [`skills/mcp-context-firewall/SKILL.md`](./skills/mcp-context-firewall/SKILL.md): Cut coding-agent prompt token burn by `>85%` over Streamable HTTP MCP.
+
+## 3. Credential Acquisition & Upgrade Ladder
+
+- **Free Tier (`$0/mo`, no card):** `Turbo` `1024d` embeddings free forever (100 RPM), `100` cited answers/mo, `1` public Space (`1 GB`). Human signup: `https://dash.voxell.ai/signup`. Autonomous agent checkout: `https://agents.voxell.ai/manifest.json` (`ZC-Agent-Authorization: Bearer <fk_key>`).
+- **Builder (`$39/mo` annual / `$49/mo` monthly):** Unlocks `Pro` `2560d` Matryoshka + `C_corpus` dialect conditioning, `2,500` cited answers/mo, `5 GB` durable storage, `3` private/branded Spaces (`dev`, `staging`, `prod`), and private `POST https://api.voxell.ai/mcp`.
+- **Team (`$199/mo` annual) / Scale (`$499/mo` annual) / Forge Local VPC (from `$9,995/yr`):** Unlocks Max neural reranking (`0.8849 nDCG@10`), `GET /v1/answers/{corpus}/conflicts`, Hosted Agent Context Firewall, and single-GPU Sovereign VPC deployment.

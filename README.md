@@ -1,0 +1,87 @@
+# Voxell Forge Cookbook
+
+Runnable Google Colab notebooks, Go verification CLIs, TypeScript examples, and Agent Skill Packs for **Voxell Forge**: structure-aware document ingest, Corpus X-Ray contradiction detection, `C_corpus` dialect-conditioned embeddings (`Turbo` 1024d free forever, `Pro` 2560d Matryoshka), Max neural cross-encoder reranking (`0.8849 nDCG@10`), and Streamable HTTP MCP.
+
+Every notebook in this repository runs **live against `https://api.voxell.ai` in cell 1 with zero API key**. When you are ready to index your own documents or generate unlimited `Turbo` 1024d embeddings at `$0`, claim a free key and `1` free Space at [dash.voxell.ai/signup](https://dash.voxell.ai/signup) (no credit card) or provision autonomously via [agents.voxell.ai/llms.txt](https://agents.voxell.ai/llms.txt).
+
+## 5 Pain-Driven Runnable Recipes
+
+| # | Production Retrieval Failure | 1-Click Runnable Colab | Web Guide | Agent Skill |
+| :--- | :--- | :--- | :--- | :--- |
+| **01** | **Multi-column PDF financial tables shatter in SEC 10-K / 10-Q RAG** (detached headers, scrambled YoY numbers) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/01_pdf_tables_sec_10k_rag.ipynb) | [SEC 10-K PDF Table Guide](https://voxell.ai/forge/guides/sec-10k-pdf-table-rag-cookbook/) | [`skills/sec-10k-table-rag`](./skills/sec-10k-table-rag/SKILL.md) |
+| **02** | **Stale HR, security, and refund policies contradict newer rules** and make your RAG bot quote revoked SLAs | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/02_contradiction_detection_policy_drift.ipynb) | [Contradiction X-Ray Guide](https://voxell.ai/forge/guides/detect-contradicting-policies-rag-xray/) | [`skills/contradiction-xray-audit`](./skills/contradiction-xray-audit/SKILL.md) |
+| **03** | **Narrow-cone cosine collapse (`0.80+` similarity everywhere)** on legal contracts and Go/TypeScript monorepos | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/03_narrow_cone_anisotropy_legal_code.ipynb) | [Fix Narrow-Cone Collapse](https://voxell.ai/forge/guides/fix-narrow-cone-cosine-collapse-contracts-code/) | [`skills/fix-narrow-cone-embeddings`](./skills/fix-narrow-cone-embeddings/SKILL.md) |
+| **04** | **`pgvector` 2,000-dimension HNSW cap (`8191` bytes error) + `$1,400+/mo` external reranker tax** | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/04_replace_rerank_tax_matryoshka_pgvector.ipynb) | [Matryoshka + pgvector Guide](https://voxell.ai/forge/guides/cut-reranker-bills-matryoshka-pgvector/) | [`skills/pgvector-matryoshka-no-rerank-tax`](./skills/pgvector-matryoshka-no-rerank-tax/SKILL.md) |
+| **05** | **Coding agents burn 25,000+ prompt tokens per turn** scraping raw HTML docs in Claude Code, Codex, and Cursor | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VoxellInc/forge-cookbook/blob/main/notebooks/05_mcp_context_firewall_coding_agents.ipynb) | [MCP Context Firewall Guide](https://voxell.ai/forge/guides/stop-mcp-context-window-burn-claude-cursor/) | [`skills/mcp-context-firewall`](./skills/mcp-context-firewall/SKILL.md) |
+
+---
+
+## 1-Line Zero-Install MCP Setup (Zero npm, Zero API Key)
+
+Connect your coding agent to Voxell Forge over native Remote Streamable HTTP MCP right now:
+
+```bash
+# OpenAI Codex CLI (keyless live sandbox + 30+ verified Atlas Spaces)
+codex mcp add voxell-forge --url https://api.voxell.ai/mcp/try
+
+# Claude Code (keyless live sandbox + live SEC EDGAR 2,010-filing Space)
+claude mcp add --transport http voxell-forge https://api.voxell.ai/mcp/try
+claude mcp add --transport http sec-edgar https://api.voxell.ai/s/sec_edgar_filings/mcp
+
+# Private corpora (after claiming a free FORGE_API_KEY at https://dash.voxell.ai/signup)
+claude mcp add --transport http forge https://api.voxell.ai/mcp --header "Authorization: Bearer $FORGE_API_KEY"
+```
+
+Cursor, Windsurf, Antigravity, or VS Code (`mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "voxell-forge": {
+      "url": "https://api.voxell.ai/mcp/try"
+    }
+  }
+}
+```
+
+---
+
+## Run All 5 Recipes Locally in Go (Zero Python Required)
+
+```bash
+git clone https://github.com/VoxellInc/forge-cookbook.git
+cd forge-cookbook/go
+
+# Run live keyless verification across all 5 recipes (add FORGE_API_KEY=... to test Turbo 1024d embeddings too)
+go run ./cmd/verify-recipes
+
+# Run the full test suite (validates notebook JSON, zero-dash/brand hygiene, and live API contracts)
+go test -v ./...
+```
+
+---
+
+## Start Free in Dev, Scale Cleanly to Production
+
+| Stage | Plan | Price | What Unlocks |
+| :--- | :--- | :--- | :--- |
+| **Instant Eval** | **Keyless Sandbox** | `$0` (no login) | `POST /mcp/try`, `POST /api/v1/agent/xray`, `POST /api/v1/agent/bakeoff`, and 30+ public `/s/{slug}/mcp` Spaces (`sec_edgar_filings`, `hr_handbook`, `cloudflare-workers`, `nextjs-docs`). |
+| **Dev & Side Projects** | **Free** | `$0/mo` (no card) | **`Turbo` 1024d embeddings free forever** (100 RPM / 150k TPM), `100` cited answers/mo, `1` public Space (`1 GB` ephemeral storage). |
+| **Staging + Prod** | **Builder** | `$39/mo` annual (`$49/mo` monthly) | **`Pro` 2560d Matryoshka (`256..2560`)** + `C_corpus` zero-LLM dialect conditioning, `2,500` cited answers/mo, `5 GB` durable storage, **`3` branded Spaces** (`dev` + `staging` + `prod`), private `POST /mcp`. |
+| **Multi-Builder & Max Rerank** | **Team** | `$199/mo` annual (`$249/mo` monthly) | `5` builders (`$0` reader & agent seats), **Max neural reranking (`0.8849 nDCG@10`)**, `10,000` cited answers/mo, `25 GB`, `GET /v1/answers/{corpus}/conflicts`, custom DNS + SSO + mTLS. |
+| **High-Throughput Firewall** | **Scale** | `$499/mo` annual (`$599/mo` monthly) | `15` builders, `30,000` cited answers/mo, `100 GB`, **Hosted Agent Context Firewall (`>85%` prompt-token deflation)** + `--as-of` bitemporal audit receipts. |
+| **Zero-Egress Sovereign VPC** | **Forge Local** | From `$9,995/yr` | Runs on a single 24 GB L4 or A10G GPU (`< 14 GB` VRAM) inside your AWS VPC with zero data egress and unmetered queries. |
+
+## Official Ecosystem Packages & References
+
+- **Web Guides Hub:** [voxell.ai/forge/guides/](https://voxell.ai/forge/guides/)
+- **MCP & Agent Integrations:** [voxell.ai/forge/recipes/](https://voxell.ai/forge/recipes/)
+- **Research Benchmark Weights:** [JCorners/Ingot-8B-R3 on Hugging Face](https://huggingface.co/JCorners/Ingot-8B-R3) (`75.98` Mean(Task) across 41 tasks on `MTEB(eng, v2)`)
+- **CLI (`forge-cli`):** `curl -fsSL https://voxell.ai/install.sh | sh` ([voxell.ai/cli/](https://voxell.ai/cli/))
+- **Python & TypeScript Integrations:** `pip install langchain-voxell`, `pip install llama-index-embeddings-forge`, `npm install @voxell/forge-ai-provider`, `npx -y @voxell/forge-mcp`
+- **Autonomous Agent Storefront:** [agents.voxell.ai/llms.txt](https://agents.voxell.ai/llms.txt)
+- **Full LLM Technical Authority Map:** [voxell.ai/llms-full.txt](https://voxell.ai/llms-full.txt)
+
+## License
+
+MIT License. Copyright (c) 2026 Voxell, Inc. Knowledge is Precious.

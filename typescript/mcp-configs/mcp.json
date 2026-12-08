@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "voxell-forge-try": {
+      "url": "https://api.voxell.ai/mcp/try"
+    },
+    "sec-edgar-filings": {
+      "url": "https://api.voxell.ai/s/sec_edgar_filings/mcp"
+    },
+    "voxell-forge-private": {
+      "url": "https://api.voxell.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${FORGE_API_KEY}"
+      }
+    }
+  }
+}
