@@ -1,6 +1,7 @@
 # Voxell Forge Cookbook
 
 [![AI Docs Truth](https://api.voxell.ai/badge/github.com/voxellinc/forge-cookbook.svg)](https://voxell.ai/audit/)
+[![Go Reference](https://pkg.go.dev/badge/github.com/VoxellInc/forge-cookbook/go.svg)](https://pkg.go.dev/github.com/VoxellInc/forge-cookbook/go)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-ai.voxell%2Fforge-0d6b4a)](https://github.com/VoxellInc/forge-mcp)
 
 Runnable Google Colab notebooks, Go verification CLIs, TypeScript examples, and Agent Skill Packs for **Voxell Forge**: structure-aware document ingest, Corpus X-Ray contradiction detection, `C_corpus` dialect-conditioned embeddings (`Turbo` 1024d free forever, `Pro` 2560d Matryoshka), Max neural cross-encoder reranking (`0.8849 nDCG@10`), and Streamable HTTP MCP.
@@ -89,15 +90,15 @@ go test -v ./...
 
 ## Official Ecosystem Packages & References
 
-- **Open Engineering, Benchmarks & MCP Hub:** [https://voxellinc.github.io](https://voxellinc.github.io) | [AI Docs Truth Audit](https://voxell.ai/audit/) | [arXiv Retrieval Benchmark](https://voxell.ai/retrieval/arxiv-papers/)
-- **Web Guides Hub:** [voxell.ai/forge/guides/](https://voxell.ai/forge/guides/)
+- **Open Engineering, Benchmarks & MCP Hub:** [https://voxellinc.github.io](https://voxellinc.github.io) | [Streamable HTTP MCP Directory](https://voxell.ai/mcp/) | [AI Docs Truth Audit](https://voxell.ai/audit/) | [arXiv Retrieval Benchmark](https://voxell.ai/retrieval/arxiv-papers/) | [Trust & Reliability](https://voxell.ai/trust/)
+- **Web Guides Hub:** [voxell.ai/forge/guides/](https://voxell.ai/forge/guides/) | [voxell.ai/forge/](https://voxell.ai/forge/)
 - **MCP & Agent Integrations:** [voxell.ai/forge/recipes/](https://voxell.ai/forge/recipes/)
 - **Research Benchmark Weights:** [JCorners/Ingot-8B-R3 on Hugging Face](https://huggingface.co/JCorners/Ingot-8B-R3) (`75.98` Mean(Task) across 41 tasks on `MTEB(eng, v2)`)
 - **CLI (`forge-cli`):** `curl -fsSL https://voxell.ai/install.sh | sh` ([voxell.ai/cli/](https://voxell.ai/cli/))
 - **Python & TypeScript Integrations:** `pip install langchain-voxell`, `pip install llama-index-embeddings-forge`, `npm install @voxell/forge-ai-provider`, `npx -y @voxell/forge-mcp`
 - **Autonomous Agent Storefront:** [agents.voxell.ai/llms.txt](https://agents.voxell.ai/llms.txt)
 - **Full LLM Technical Authority Map:** [voxell.ai/llms-full.txt](https://voxell.ai/llms-full.txt)
-- **Companion Vulnerability & VEX Surfaces:** [Live CISA KEV](https://vciy.com/kev) | [CycloneDX / OpenVEX Gate](https://vciy.com/vex) | [vciy MCP](https://vciy.com/mcp)
+- **Companion Vulnerability & VEX Surfaces:** [vciy.com](https://vciy.com) | [Live CISA KEV](https://vciy.com/kev) | [CycloneDX / OpenVEX Gate](https://vciy.com/vex) | [CVE Conflict Scoreboard](https://vciy.com/scoreboard) | [vciy MCP](https://vciy.com/mcp)
 
 ## License
 
