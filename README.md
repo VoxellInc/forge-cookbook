@@ -3,6 +3,8 @@
 [![AI Docs Truth](https://api.voxell.ai/badge/github.com/voxellinc/forge-cookbook.svg)](https://voxell.ai/audit/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/VoxellInc/forge-cookbook/go.svg)](https://pkg.go.dev/github.com/VoxellInc/forge-cookbook/go)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-ai.voxell%2Fforge-0d6b4a)](https://github.com/VoxellInc/forge-mcp)
+[![OpenVEX Verified](https://app.vciy.com/badge/openvex.svg)](https://vciy.com/verify)
+[![Live CISA KEV](https://app.vciy.com/badge/kev.svg)](https://vciy.com/kev)
 
 Runnable Google Colab notebooks, Go verification CLIs, TypeScript examples, and Agent Skill Packs for **Voxell Forge**: structure-aware document ingest, Corpus X-Ray contradiction detection, `C_corpus` dialect-conditioned embeddings (`Turbo` 1024d free forever, `Pro` 2560d Matryoshka), Max neural cross-encoder reranking (`0.8849 nDCG@10`), and Streamable HTTP MCP.
 
@@ -99,6 +101,7 @@ go test -v ./...
 - **Autonomous Agent Storefront:** [agents.voxell.ai/llms.txt](https://agents.voxell.ai/llms.txt)
 - **Full LLM Technical Authority Map:** [voxell.ai/llms-full.txt](https://voxell.ai/llms-full.txt)
 - **Companion Vulnerability & VEX Surfaces:** [vciy.com](https://vciy.com) | [Live CISA KEV](https://vciy.com/kev) | [CycloneDX / OpenVEX Gate](https://vciy.com/vex) | [CVE Conflict Scoreboard](https://vciy.com/scoreboard) | [vciy MCP](https://vciy.com/mcp)
+- **Frontier Empirical Leaderboards & Receipt Verifier:** [Voxell Contradiction & MCP Leaderboard](https://voxell.ai/leaderboard/) | [VCIY CVE, KEV & OpenVEX Safety Leaderboard](https://vciy.com/leaderboard) | [Client-Side OpenVEX & SHA-256 Verifier](https://vciy.com/verify)
 
 ## License
 
