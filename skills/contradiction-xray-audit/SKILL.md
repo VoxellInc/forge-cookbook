@@ -37,4 +37,4 @@ Inspect `free_findings` for `kind: "contradiction"`, `severity: "critical"`, `co
    ```bash
    forge-cli audit ./docs --geo --contradictions
    ```
-2. Enforce pre-query contradiction holds in production via `GET https://api.voxell.ai/v1/answers/{corpus}/conflicts` (**Team `$199/mo` annual**) and bitemporal `--as-of` audit queries (**Scale `$499/mo` annual**).
+2. Enforce pre-query contradiction holds in production via `GET https://api.voxell.ai/v1/answers/{corpus}/conflicts` (**Team `$99/mo` annual**) and bitemporal `--as-of` audit queries (**Scale `$349/mo` annual**).

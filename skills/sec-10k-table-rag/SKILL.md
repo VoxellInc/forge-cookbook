@@ -39,4 +39,4 @@ curl -sS -X POST https://api.voxell.ai/s/sec_edgar_filings/mcp \
    forge-cli up ./filings/*.pdf --corpus sec-dev
    forge-cli ask "What was Q2 operating margin by segment?" --corpus sec-dev
    ```
-2. Upgrade to **Builder (`$39/mo` annual / `$49/mo` monthly)** when promoting from `1` dev Space to `dev + staging + prod` (`3` durable Spaces, `5 GB` storage, `Pro` `2560d` + `C_corpus` dialect conditioning) or **Team (`$199/mo` annual)** for Max neural reranking (`0.8849 nDCG@10`).
+2. Upgrade to **Builder (`$19/mo` annual / `$24/mo` monthly)** when promoting from `1` dev Space to `dev + staging + prod` (`3` durable Spaces, `3` Smart Folders, `5 GB` storage, `Preon` `384d` + Smart Dictionary + Neural Rerank) or **Team (`$99/mo` annual)** for `10,000` Max cited answers/mo and `GET /conflicts`.

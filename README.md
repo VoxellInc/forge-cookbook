@@ -84,10 +84,10 @@ go test -v ./...
 | Stage | Plan | Price | What Unlocks |
 | :--- | :--- | :--- | :--- |
 | **Instant Eval** | **Keyless Sandbox** | `$0` (no login) | `POST /mcp/try`, `POST /api/v1/agent/xray`, `POST /api/v1/agent/bakeoff`, and 30+ public `/s/{slug}/mcp` Spaces (`sec_edgar_filings`, `hr_handbook`, `cloudflare-workers`, `nextjs-docs`). |
-| **Dev & Side Projects** | **Free** | `$0/mo` (no card) | **`Turbo` 1024d embeddings free forever** (100 RPM / 150k TPM), `100` cited answers/mo, `1` public Space (`1 GB` ephemeral storage). |
-| **Staging + Prod** | **Builder** | `$39/mo` annual (`$49/mo` monthly) | **`Pro` 2560d Matryoshka (`256..2560`)** + `C_corpus` zero-LLM dialect conditioning, `2,500` cited answers/mo, `5 GB` durable storage, **`3` branded Spaces** (`dev` + `staging` + `prod`), private `POST /mcp`. |
-| **Multi-Builder & Max Rerank** | **Team** | `$199/mo` annual (`$249/mo` monthly) | `5` builders (`$0` reader & agent seats), **Max neural reranking (`0.8849 nDCG@10`)**, `10,000` cited answers/mo, `25 GB`, `GET /v1/answers/{corpus}/conflicts`, custom DNS + SSO + mTLS. |
-| **High-Throughput Firewall** | **Scale** | `$499/mo` annual (`$599/mo` monthly) | `15` builders, `30,000` cited answers/mo, `100 GB`, **Hosted Agent Context Firewall (`>85%` prompt-token deflation)** + `--as-of` bitemporal audit receipts. |
+| **Dev & Side Projects** | **Free** | `$0/mo` (no card) | **`Turbo` 1024d sandbox** (`20 RPM / 25k TPM`, `5M` tok/mo cap), `50` cited answers/mo, `1` public Space (`250 MB` ephemeral storage, `90d` inactive auto-reap). |
+| **Staging + Prod** | **Builder** | `$19/mo` annual (`$24/mo` monthly) | **`Preon` 384d (`$0.04/1M`) + Smart Dictionary + Neural Rerank**, `Pro` `2560d` (`$0.12/1M`), `1,500` cited answers/mo, `100M` Preon ingest tok/mo, `5 GB` durable storage, `3` Smart Folders, **`3` branded Spaces** (`dev` + `staging` + `prod`), private `POST /mcp`. |
+| **Multi-Builder & Max Rerank** | **Team** | `$99/mo` annual (`$129/mo` monthly) | `5` builders (`$0` reader & agent seats), **Max neural reranking (`0.8849 nDCG@10`)**, `10,000` cited answers/mo, `500M` Preon ingest tok/mo, `25 GB`, `15` Smart Folders, `GET /v1/answers/{corpus}/conflicts`, custom DNS + SSO + mTLS. |
+| **High-Throughput Firewall** | **Scale** | `$349/mo` annual (`$449/mo` monthly) | `15` builders, `35,000` cited answers/mo, `2B` Preon ingest tok/mo, `100 GB`, `50` Smart Folders, **Hosted Agent Context Firewall (`>85%` prompt-token deflation)** + `--as-of` bitemporal audit receipts. |
 | **Zero-Egress Sovereign VPC** | **Forge Local** | From `$9,995/yr` | Runs on a single 24 GB L4 or A10G GPU (`< 14 GB` VRAM) inside your AWS VPC with zero data egress and unmetered queries. |
 
 ## Official Ecosystem Packages & References

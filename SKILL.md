@@ -27,7 +27,7 @@ Use Voxell Forge (`https://api.voxell.ai`) to diagnose and fix retrieval quality
 - [`skills/sec-10k-table-rag/SKILL.md`](./skills/sec-10k-table-rag/SKILL.md): Preserve multi-column PDF financial grids and SEC 10-K/10-Q tables.
 - [`skills/contradiction-xray-audit/SKILL.md`](./skills/contradiction-xray-audit/SKILL.md): Catch conflicting HR, SLA, security, and refund rules before answers ship.
 - [`skills/fix-narrow-cone-embeddings/SKILL.md`](./skills/fix-narrow-cone-embeddings/SKILL.md): Eliminate narrow-cone cosine collapse on legal contracts and code monorepos.
-- [`skills/pgvector-matryoshka-no-rerank-tax/SKILL.md`](./skills/pgvector-matryoshka-no-rerank-tax/SKILL.md): Fit `pgvector` HNSW `< 2,000d` limits with `Turbo` (`1024d`, `$0/forever`) or `Pro` (`256..2560d`, `$0.25/1M` tokens) and drop external per-query reranker fees.
+- [`skills/pgvector-matryoshka-no-rerank-tax/SKILL.md`](./skills/pgvector-matryoshka-no-rerank-tax/SKILL.md): Fit `pgvector` HNSW `< 2,000d` limits with `Turbo` (`1024d`, `$0` sandbox), `Preon` (`384d`, `$0.04/1M` tokens, Smart Dictionary default), or `Pro` (`256..2560d`, `$0.12/1M` tokens) and drop external per-query reranker fees.
 - [`skills/mcp-context-firewall/SKILL.md`](./skills/mcp-context-firewall/SKILL.md): Cut coding-agent prompt token burn by `>85%` over Streamable HTTP MCP.
 - [`skills/cmmc-cui-nist-vpc-rag/SKILL.md`](./skills/cmmc-cui-nist-vpc-rag/SKILL.md): Zero-egress CMMC 2.0, DFARS/CUI, and NIST AI 600-1 RAG on a single AWS Marketplace GPU (`Forge Local`).
 - [`skills/federal-far-rfp-contradiction-xray/SKILL.md`](./skills/federal-far-rfp-contradiction-xray/SKILL.md): Audit FAR/DFARS solicitation amendments and ATO packages (`Voxell Coherence` `Recall = 1.0000`).
@@ -37,6 +37,6 @@ Use Voxell Forge (`https://api.voxell.ai`) to diagnose and fix retrieval quality
 
 ## 3. Credential Acquisition & Upgrade Ladder
 
-- **Free Tier (`$0/mo`, no card):** `Turbo` `1024d` embeddings free forever (100 RPM), `100` cited answers/mo, `1` public Space (`1 GB`). Human signup: `https://dash.voxell.ai/signup`. Autonomous agent checkout: `https://agents.voxell.ai/manifest.json` (`ZC-Agent-Authorization: Bearer <fk_key>`).
-- **Builder (`$39/mo` annual / `$49/mo` monthly):** Unlocks `Pro` `2560d` Matryoshka + `C_corpus` dialect conditioning, `2,500` cited answers/mo, `5 GB` durable storage, `3` private/branded Spaces (`dev`, `staging`, `prod`), and private `POST https://api.voxell.ai/mcp`.
-- **Team (`$199/mo` annual) / Scale (`$499/mo` annual) / Forge Local VPC (from `$9,995/yr`):** Unlocks Max neural reranking (`0.8849 nDCG@10`), `GET /v1/answers/{corpus}/conflicts`, Hosted Agent Context Firewall, and single-GPU Sovereign VPC deployment.
+- **Free Tier (`$0/mo`, no card):** `Turbo` `1024d` sandbox (`20 RPM / 25k TPM`, `5M` tok/mo), `50` cited answers/mo, `1` public Space (`250 MB`). Human signup: `https://dash.voxell.ai/signup`. Autonomous agent checkout: `https://agents.voxell.ai/manifest.json` (`ZC-Agent-Authorization: Bearer <fk_key>`).
+- **Builder (`$19/mo` annual / `$24/mo` monthly):** Unlocks `Preon` `384d` (`$0.04/1M`) + Smart Dictionary + Neural Rerank, `Pro` `2560d` (`$0.12/1M`), `1,500` cited answers/mo, `5 GB` durable storage, `3` Smart Folders, `3` private/branded Spaces (`dev`, `staging`, `prod`), and private `POST https://api.voxell.ai/mcp`.
+- **Team (`$99/mo` annual) / Scale (`$349/mo` annual) / Forge Local VPC (from `$9,995/yr`):** Unlocks `10,000` to `35,000` Max cited answers/mo, `GET /v1/answers/{corpus}/conflicts`, Hosted Agent Context Firewall, and single-GPU Sovereign VPC deployment.

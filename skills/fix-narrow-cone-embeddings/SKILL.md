@@ -26,5 +26,5 @@ curl -sS -X POST https://api.voxell.ai/api/v1/agent/bakeoff \
 
 ## Step 2: Switch Embeddings to Free `Turbo` (1024d) or Conditioned `Pro` (2560d)
 
-- **Zero-Cost Drop-In (`Turbo`, `$0/forever`):** Point any OpenAI SDK client at `base_url="https://api.voxell.ai/v1"` with `model="turbo"` (`1024d`).
-- **Dialect-Conditioned Production (`Builder` `$39/mo` annual):** Upload your corpus to a Forge Space so `C_corpus` adapts subspace geometry at ingest with zero LLM fine-tuning job, backed by `Pro` (`2560d`, `$0.25/1M` tokens).
+- **Zero-Cost Sandbox (`Turbo`, `$0`):** Point any OpenAI SDK client at `base_url="https://api.voxell.ai/v1"` with `model="turbo"` (`1024d`).
+- **Dialect-Conditioned Production (`Builder` `$19/mo` annual):** Upload your corpus to a Forge Space so Smart Dictionary / `C_corpus` adapts subspace geometry at ingest with zero LLM fine-tuning job, backed by `Preon` (`384d`, `$0.04/1M` tokens), `Pro` (`2560d`, `$0.12/1M` tokens), and Neural Rerank.

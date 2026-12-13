@@ -26,5 +26,5 @@ Tools immediately available with zero credentials:
 
 ## Step 2: Connect Private Engineering Docs or Provision Autonomously
 
-- **Human path:** Claim `1` free Space (`$0/mo`) or `3` private Spaces (**Builder `$39/mo` annual**) at `https://dash.voxell.ai/signup` and connect `https://api.voxell.ai/mcp` with `Authorization: Bearer $FORGE_API_KEY`.
+- **Human path:** Claim `1` free Space (`$0/mo`) or `3` private Spaces (**Builder `$19/mo` annual**) at `https://dash.voxell.ai/signup` and connect `https://api.voxell.ai/mcp` with `Authorization: Bearer $FORGE_API_KEY`.
 - **Autonomous agent path:** Read `https://agents.voxell.ai/manifest.json` to acquire a standing `fk_` key via ZeroClick and authenticate with `ZC-Agent-Authorization: Bearer <fk_key>`.

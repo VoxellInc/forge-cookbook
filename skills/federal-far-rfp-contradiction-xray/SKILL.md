@@ -31,4 +31,4 @@ curl -sS -X POST https://api.voxell.ai/api/v1/agent/xray \
 
 ## Step 2: Scale to Exact `Recall = 1.0000` & Pre-Query Holds via AWS Marketplace
 
-- **Voxell Coherence (`https://voxell.ai/coherence/`):** Eliminates the `22%` silent ground-truth drop of approximate HNSW indexes (`Recall = 1.0000` on GPU, `0 ms` index-rebuild blind window when late RFP amendments drop, `HTTP 409` conflict holds, and `--as-of` bitemporal replay). Available on Cloud (`Team` `$199/mo` annual / `Scale` `$499/mo` annual) or via **AWS Marketplace AMI / Private Offer**.
+- **Voxell Coherence (`https://voxell.ai/coherence/`):** Eliminates the `22%` silent ground-truth drop of approximate HNSW indexes (`Recall = 1.0000` on GPU, `0 ms` index-rebuild blind window when late RFP amendments drop, `HTTP 409` conflict holds, and `--as-of` bitemporal replay). Available on Cloud (`Team` `$99/mo` annual / `Scale` `$349/mo` annual) or via **AWS Marketplace AMI / Private Offer**.

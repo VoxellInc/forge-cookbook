@@ -209,8 +209,8 @@ Top cited span:
 }`),
 				mdCell("r01-upgrade", `## Step 3: Upload Your Own PDFs (Free Space -> Builder Production)
 
-1. **Free Dev Tier (`+"`$0/mo`"+`, no card):** Claim `+"`FORGE_API_KEY`"+` at [dash.voxell.ai/signup](https://dash.voxell.ai/signup). You get **free `+"`Turbo`"+` `+"`1024d`"+` embeddings forever**, `+"`100`"+` cited answers/mo, and `+"`1`"+` public Space (`+"`1 GB`"+`) with structure-preserving PDF/DOCX/PPTX table extraction.
-2. **Production Multi-Environment (`+"`Builder`"+` at `+"`$39/mo`"+` annual / `+"`$49/mo`"+` monthly):** Unlocks **`+"`3`"+` durable Spaces** (`+"`dev`"+`, `+"`staging`"+`, `+"`prod`"+`), `+"`Pro`"+` `+"`2560d`"+` + `+"`C_corpus`"+` conditioning, `+"`2,500`"+` cited answers/mo, and private `+"`POST /mcp`"+`.`),
+1. **Free Dev Tier (`+"`$0/mo`"+`, no card):** Claim `+"`FORGE_API_KEY`"+` at [dash.voxell.ai/signup](https://dash.voxell.ai/signup). You get **`+"`Turbo`"+` `+"`1024d`"+` sandbox embeddings**, `+"`50`"+` cited answers/mo, and `+"`1`"+` public Space (`+"`250 MB`"+`) with structure-preserving PDF/DOCX/PPTX table extraction.
+2. **Production Multi-Environment (`+"`Builder`"+` at `+"`$19/mo`"+` annual / `+"`$24/mo`"+` monthly):** Unlocks **`+"`3`"+` durable Spaces** (`+"`dev`"+`, `+"`staging`"+`, `+"`prod`"+`), `+"`3`"+` Smart Folders, `+"`Preon`"+` `+"`384d`"+` (`+"`$0.04/1M`"+`) + Smart Dictionary + Neural Rerank, `+"`1,500`"+` cited answers/mo, and private `+"`POST /mcp`"+`.`),
 				codeCell("r01-turbo-optional", `import math
 import os
 
@@ -349,8 +349,8 @@ except urllib.error.HTTPError as e:
 				mdCell("r02-upgrade", `## Step 3: Automate Policy Drift Protection in CI and Production
 
 - **Local & CI Pre-Merge (`+"`$0`"+`):** Install `+"`forge-cli`"+` (`+"`curl -fsSL https://voxell.ai/install.sh | sh`"+`) and run `+"`forge-cli audit ./docs --geo --contradictions`"+` in GitHub Actions to block conflicting markdown/PDF merges.
-- **Builder (`+"`$39/mo`"+` annual):** Claim your X-Ray `+"`claim_id`"+` into `+"`3`"+` durable private Spaces (`+"`dev`"+`, `+"`staging`"+`, `+"`prod`"+`) with full unlocked findings.
-- **Team (`+"`$199/mo`"+` annual) & Scale (`+"`$499/mo`"+` annual):** Query `+"`GET /v1/answers/{corpus}/conflicts`"+` programmatically and run bitemporal `+"`--as-of`"+` compliance audits.`),
+- **Builder (`+"`$19/mo`"+` annual):** Claim your X-Ray `+"`claim_id`"+` into `+"`3`"+` durable private Spaces (`+"`dev`"+`, `+"`staging`"+`, `+"`prod`"+`) with full unlocked findings.
+- **Team (`+"`$99/mo`"+` annual) & Scale (`+"`$349/mo`"+` annual):** Query `+"`GET /v1/answers/{corpus}/conflicts`"+` programmatically and run bitemporal `+"`--as-of`"+` compliance audits.`),
 				codeCell("r02-optional-claim", `import os
 
 print("Unlock full corpus X-Ray findings in 1 command:")
@@ -466,8 +466,8 @@ except urllib.error.HTTPError as e:
 rerank=0.0841 | [audit_webhook.go#0] | func HandleAuditWebhook(w http.ResponseWriter, r *http.Request) { /* verifies Ed25519 mTLS client cert and writes bitemporal receipt to append log */ }`),
 				mdCell("r03-upgrade", `## Step 3: Drop-In OpenAI SDK Swap (`+"`Turbo`"+` Free Forever -> `+"`Pro`"+` Conditioned)
 
-- **Free Tier (`+"`$0/mo`"+`):** Swap `+"`base_url`"+` to `+"`https://api.voxell.ai/v1`"+` and `+"`model=\"turbo\"`"+` (`+"`1024d`"+`, free forever, never metered).
-- **Builder (`+"`$39/mo`"+` annual):** Move private legal or code corpora into `+"`3`"+` durable Spaces with automatic `+"`C_corpus`"+` zero-LLM ingest conditioning and `+"`Pro`"+` (`+"`2560d`"+`, `+"`$0.25/1M`"+` tokens).`),
+- **Free Tier (`+"`$0/mo`"+`):** Swap `+"`base_url`"+` to `+"`https://api.voxell.ai/v1`"+` and `+"`model=\"turbo\"`"+` (`+"`1024d`"+`, free sandbox).
+- **Builder (`+"`$19/mo`"+` annual):** Move private legal or code corpora into `+"`3`"+` durable Spaces with automatic Smart Dictionary / `+"`C_corpus`"+` zero-LLM ingest conditioning, `+"`Preon`"+` (`+"`384d`"+`, `+"`$0.04/1M`"+` tokens), `+"`Pro`"+` (`+"`2560d`"+`, `+"`$0.12/1M`"+` tokens), and Neural Rerank.`),
 				codeCell("r03-embeddings", `import os
 
 api_key = os.environ.get("FORGE_API_KEY", "")
@@ -512,9 +512,9 @@ else:
 2. **The per-query external reranker tax:** Paying separate bills for embeddings, vector hosting, and `+"`$2.00`"+` per 1,000 rerank queries turns a high-traffic SaaS search bar into a `+"`$1,400+/mo`"+` invoice.
 
 Voxell Forge solves both:
-- **`+"`Turbo`"+` (`+"`1024d`"+`, `+"`$0/forever`"+`)** drops directly into `+"`pgvector`"+` `+"`vector(1024)`"+` HNSW at zero cost.
-- **`+"`Pro`"+` (`+"`256..2560d`"+` Matryoshka, `+"`$0.25/1M`"+` tokens)** slices and L2-normalizes on GPU at `+"`1536d`"+`, `+"`1024d`"+`, `+"`512d`"+`, or `+"`256d`"+` so `+"`vector(1536)`"+` HNSW runs at full `+"`float32`"+` precision under the `+"`2,000d`"+` ceiling.
-- **Flat-rate Spaces (`+"`Builder`"+` `+"`$39/mo`"+` annual, `+"`Team`"+` `+"`$199/mo`"+` annual)** bundle `+"`C_corpus`"+` conditioning and Max `+"`0.8849 nDCG@10`"+` neural reranking on one predictable bill that pauses cleanly with HTTP 402 instead of charging surprise overages.`),
+- **`+"`Turbo`"+` (`+"`1024d`"+`, `+"`$0`"+` sandbox)** and **`+"`Preon`"+` (`+"`384d`"+`, `+"`$0.04/1M`"+` tokens, Smart Dictionary default)** drop directly into `+"`pgvector`"+` `+"`vector(1024)`"+` or `+"`vector(384)`"+` HNSW with `+"`6.67x`"+` smaller index RAM.
+- **`+"`Pro`"+` (`+"`256..2560d`"+` Matryoshka, `+"`$0.12/1M`"+` tokens)** slices and L2-normalizes on GPU at `+"`1536d`"+`, `+"`1024d`"+`, `+"`512d`"+`, or `+"`256d`"+` so `+"`vector(1536)`"+` HNSW runs at full `+"`float32`"+` precision under the `+"`2,000d`"+` ceiling.
+- **Flat-rate Spaces (`+"`Builder`"+` `+"`$19/mo`"+` annual, `+"`Team`"+` `+"`$99/mo`"+` annual)** bundle Smart Dictionary conditioning and Max `+"`0.8849 nDCG@10`"+` neural reranking on one predictable bill that pauses cleanly with HTTP 402 instead of charging surprise overages.`),
 				codeCell("r04-tco-bakeoff", `import json
 import urllib.error
 import urllib.request
@@ -555,8 +555,8 @@ except urllib.error.HTTPError as e:
     err_doc = json.loads(e.read().decode("utf-8"))
     print(f"HTTP {e.code} ({err_doc.get('code')}): {err_doc.get('error')}")`, `Live TCO Comparison from api.voxell.ai:
   Stitched 4-vendor stack (vector_db, embedding_api, reranker_api, prompt_firewall): $420/mo
-  Voxell Forge Builder (annual effective):                       $39/mo
-  Net monthly savings:                                           $381/mo
+  Voxell Forge Builder (annual effective):                       $19/mo
+  Net monthly savings:                                           $401/mo
 
 Top cited answer span:
   Voxell Pro supports server-side L2-normalized Matryoshka dimensions from 256 to 2560, allowing 1536d or 1024d float32 HNSW indexes in pgvector without halfvec quantization loss.`),
@@ -566,9 +566,9 @@ Compare index memory per `+"`1,000,000`"+` chunks across `+"`3072d`"+` (blocked 
 				codeCell("r04-sql-calc", `rows = 1_000_000
 configs = [
     ("Competitor 3072d float32", 3072, False),
-    ("Voxell Pro 1536d Matryoshka ($0.25/1M tok)", 1536, True),
-    ("Voxell Turbo 1024d ($0/forever)", 1024, True),
-    ("Voxell Pro 512d Matryoshka ($0.25/1M tok)", 512, True),
+    ("Voxell Pro 1536d Matryoshka ($0.12/1M tok)", 1536, True),
+    ("Voxell Turbo 1024d ($0 sandbox)", 1024, True),
+    ("Voxell Preon 384d ($0.04/1M tok, default)", 384, True),
 ]
 
 print(f"{'Configuration':<44} | {'Dim':>4} | {'Raw Vector RAM (1M rows)':>24} | {'pgvector float32 HNSW'}")
@@ -595,9 +595,9 @@ CREATE INDEX kb_chunks_embedding_hnsw_idx
 print(pgvector_ddl)`, `Configuration                                |  Dim | Raw Vector RAM (1M rows) | pgvector float32 HNSW
 ------------------------------------------------------------------------------------------------------
 Competitor 3072d float32                     | 3072 |                 11.44 GB | FAILS (>2000d cap)
-Voxell Pro 1536d Matryoshka ($0.25/1M tok)   | 1536 |                  5.72 GB | WORKS NATIVELY
-Voxell Turbo 1024d ($0/forever)              | 1024 |                  3.81 GB | WORKS NATIVELY
-Voxell Pro 512d Matryoshka ($0.25/1M tok)    |  512 |                  1.91 GB | WORKS NATIVELY
+Voxell Pro 1536d Matryoshka ($0.12/1M tok)   | 1536 |                  5.72 GB | WORKS NATIVELY
+Voxell Turbo 1024d ($0 sandbox)              | 1024 |                  3.81 GB | WORKS NATIVELY
+Voxell Preon 384d ($0.04/1M tok, default)    |  384 |                  1.43 GB | WORKS NATIVELY
 
 CREATE EXTENSION IF NOT EXISTS vector;
 
@@ -749,7 +749,7 @@ Estimated deflation pct: 81.0%`),
 				mdCell("r05-install-note", `## Step 3: Install in Claude Code, Codex CLI, or Cursor in 10 Seconds
 
 - **Zero-Auth Sandbox & 30+ Public Atlas Spaces (`+"`$0`"+`):** Works immediately with zero npm package.
-- **Private Internal Docs (`+"`Free`"+` `+"`1`"+` Space -> `+"`Builder`"+` `+"`$39/mo`"+` annual for `+"`3`"+` private Spaces -> `+"`Scale`"+` `+"`$499/mo`"+` annual for Hosted Agent Context Firewall `+"`>85%`"+` deflation):** Authenticate `+"`https://api.voxell.ai/mcp`"+` with `+"`Authorization: Bearer $FORGE_API_KEY`"+` or let autonomous agents provision `+"`fk_`"+` keys via `+"`https://agents.voxell.ai/manifest.json`"+`.`),
+- **Private Internal Docs (`+"`Free`"+` `+"`1`"+` Space -> `+"`Builder`"+` `+"`$19/mo`"+` annual for `+"`3`"+` private Spaces -> `+"`Scale`"+` `+"`$349/mo`"+` annual for Hosted Agent Context Firewall `+"`>85%`"+` deflation):** Authenticate `+"`https://api.voxell.ai/mcp`"+` with `+"`Authorization: Bearer $FORGE_API_KEY`"+` or let autonomous agents provision `+"`fk_`"+` keys via `+"`https://agents.voxell.ai/manifest.json`"+`.`),
 				codeCell("r05-print-configs", `print("=== OpenAI Codex CLI (Keyless) ===")
 print("codex mcp add voxell-forge --url https://api.voxell.ai/mcp/try\n")
 
@@ -883,7 +883,7 @@ except urllib.error.HTTPError as e:
     print(f"HTTP {e.code} ({err_doc.get('code')}): {err_doc.get('error')}")`, `rerank=0.7182 | [ssp-3-5-3-mfa-enclave.md#0] -> Control 3.5.3 Multifactor Authentication. Enforce FIPS 140-3 validated hardware FIDO2 MFA for all privileged and non-privileged CUI enclave sessions; SMS OTP is prohibited.`),
 				mdCell("r06-marketplace", `## Step 3: Procure via AWS Marketplace for Air-Gapped / CUI Enclaves
 
-When moving from unclassified public policy prototyping (`+"`Free`"+` `+"`$0/mo`"+` or `+"`Builder`"+` `+"`$39/mo`"+` annual) into a CUI / DFARS enclave:
+When moving from unclassified public policy prototyping (`+"`Free`"+` `+"`$0/mo`"+` or `+"`Builder`"+` `+"`$19/mo`"+` annual) into a CUI / DFARS enclave:
 - **[Forge Local Sovereign VPC](https://voxell.ai/pricing/#forge-local)** (`+"`$9,995/yr`"+` Dev/PoC, `+"`$29,995/yr`"+` Production, `+"`$89,995/yr`"+` Sovereign Suite): Runs all 5 stages in `+"`< 14 GB`"+` VRAM on a single `+"`24 GB`"+` AWS `+"`g6.xlarge`"+` (L4) or `+"`g5.xlarge`"+` (A10G) instance with **zero data egress** and unmetered queries. Draws down committed **AWS Marketplace EDP** spend.
 - **[Forge Local Unlimited Embedder](https://voxell.ai/local-embedder/)**: Drop-in `+"`RateLimitExempt`"+` `+"`POST /v1/embeddings`"+` appliance verified offline via signed Ed25519 `+"`license.key`"+` or AWS Marketplace IMDSv2.`),
 				codeCell("r06-sizing", `vpc_footprint = {
@@ -1002,7 +1002,7 @@ except urllib.error.HTTPError as e:
 > - Article 12: Automatic Record-Keeping / Logging enabling post-hoc traceability of input data and reference databases.`),
 				mdCell("r07-coherence", `## Step 3: Enforce `+"`Recall = 1.0000`"+` & Bitemporal Replay with Voxell Coherence
 
-- **Cloud (`+"`Team`"+` `+"`$199/mo`"+` annual / `+"`Scale`"+` `+"`$499/mo`"+` annual):** Enables `+"`GET /v1/answers/{corpus}/conflicts`"+` and `+"`--as-of YYYY-MM-DD`"+` bitemporal audit receipts.
+- **Cloud (`+"`Team`"+` `+"`$99/mo`"+` annual / `+"`Scale`"+` `+"`$349/mo`"+` annual):** Enables `+"`GET /v1/answers/{corpus}/conflicts`"+` and `+"`--as-of YYYY-MM-DD`"+` bitemporal audit receipts.
 - **Customer VPC via AWS Marketplace ([voxell.ai/coherence/](https://voxell.ai/coherence/)):** Exact GPU k-NN (`+"`Recall = 1.0000`"+` in `+"`40 us`"+` on 57k passages, compact `+"`384d`"+` fitting `+"`18M-20M+`"+` exact vectors on one `+"`24 GB`"+` GPU) with `+"`0 ms`"+` index-rebuild blind windows when late RFP amendments arrive.`),
 				codeCell("r07-cli", `print("Local CI solicitation check before proposal freeze:")
 print("  curl -fsSL https://voxell.ai/install.sh | sh")
