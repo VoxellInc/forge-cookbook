@@ -9,7 +9,7 @@
 Runnable Google Colab notebooks, copy-paste `.mcp.json` + `CLAUDE.md` starter templates, Go verification CLIs, TypeScript examples, and Agent Skill Packs for **Voxell Forge**: structure-aware document ingest, Corpus X-Ray contradiction detection, `C_corpus` dialect-conditioned embeddings (`Turbo` 1024d free forever, `Pro` 2560d Matryoshka), Max neural cross-encoder reranking (`0.8849 nDCG@10`), and Streamable HTTP MCP.
 
 - **Interactive Live MCP Demo:** [https://voxell.ai/mcp/#mcp-live-demo](https://voxell.ai/mcp/#mcp-live-demo)
-- **Public Retrieval Benchmarks & Receipts (`7,817` docs, `800` queries):** [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/)
+- **Public Retrieval Benchmarks & Receipts (`7,817` docs, `980,885` passages, `87%` answer@1, `95%` answer@3, `98%` doc@10):** [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/)
 - **Public AI Docs Truth Auditor & Badge Generator:** [https://voxell.ai/audit/](https://voxell.ai/audit/)
 
 Every notebook and MCP starter template in this repository runs **live against `https://api.voxell.ai` with zero API key**. When you are ready to index your own documents or generate unlimited `Turbo` 1024d embeddings at `$0`, claim a free key and `1` free Space at [dash.voxell.ai/signup](https://dash.voxell.ai/signup) (no credit card) or provision autonomously via [agents.voxell.ai/llms.txt](https://agents.voxell.ai/llms.txt).
@@ -18,11 +18,11 @@ Every notebook and MCP starter template in this repository runs **live against `
 
 Copy any starter directory into your workspace to wire **Claude Code**, **Cursor**, or **OpenAI Codex CLI** directly to live Streamable HTTP MCP endpoints with zero Python dependencies:
 
-| Starter Directory | Live HTTP MCP Endpoints | Workflow & Reproducible Prompts |
+| Starter Directory | Live HTTP MCP Endpoints | Workflow, Reproducible Prompts & 1-Click Live Proof |
 | :--- | :--- | :--- |
-| [`sec-equity-diligence/`](./sec-equity-diligence/) | `https://voxell.ai/s/sec_edgar_filings/mcp` + `https://api.voxell.ai/mcp` (`forge_xray_audit`) | Cross-filing SEC Form 10-K vs 10-Q revenue recognition, liquidity covenant, and Item 1A risk-factor contradiction checks. |
-| [`patent-prior-art-claim-chart/`](./patent-prior-art-claim-chart/) | `https://voxell.ai/s/uspto_patents/mcp` + `https://voxell.ai/s/nasa_technical_reports/mcp` | Element-by-element `35 U.S.C. 102 / 103` prior-art claim charts across `4,008` USPTO patents and `1,210` NASA NTRS technical reports. |
-| [`cve-kev-patch-triage/`](./cve-kev-patch-triage/) | `https://app.vciy.com/api/v1/mcp` | Multi-authority CVE conflict resolution (CNA vs NVD CVSS), live CISA KEV due dates, FIRST EPSS, CycloneDX / OpenVEX compliance gating, and VDR minting. |
+| [`sec-equity-diligence/`](./sec-equity-diligence/) | `https://voxell.ai/s/sec_edgar_filings/mcp` + `https://api.voxell.ai/mcp` (`forge_xray_audit`) | Cross-filing SEC Form 10-K vs 10-Q revenue recognition, liquidity covenant, and Item 1A risk-factor contradiction checks (`93.5%` answer@1). [Run Live SEC Proof ->](https://voxell.ai/mcp/?space=sec_edgar_filings&q=NVIDIA+Level+3+equity+derivative+warrant+fair+value+gains#mcp-live-demo) |
+| [`patent-prior-art-claim-chart/`](./patent-prior-art-claim-chart/) | `https://voxell.ai/s/uspto_patents/mcp` + `https://voxell.ai/s/nasa_technical_reports/mcp` | Element-by-element `35 U.S.C. 102 / 103` prior-art claim charts across `4,008` USPTO patents (`90%` answer@1) and `1,210` NASA NTRS technical reports (`78.4%` answer@1). [Run Live USPTO Proof ->](https://voxell.ai/mcp/?space=uspto_patents&q=Black%27s+equation+electromigration+mean+time+to+failure+current+density#mcp-live-demo) |
+| [`cve-kev-patch-triage/`](./cve-kev-patch-triage/) | `https://app.vciy.com/api/v1/mcp` | Multi-authority CVE conflict resolution (CNA vs NVD CVSS), live CISA KEV due dates, FIRST EPSS, CycloneDX / OpenVEX compliance gating, and VDR minting. [Open VCIY MCP Hub ->](https://vciy.com/mcp) |
 
 ---
 

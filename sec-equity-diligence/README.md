@@ -2,8 +2,8 @@
 
 Drop-in HTTP MCP starter kit for **Claude Code**, **Cursor**, and **OpenAI Codex CLI** that pairs the public `sec_edgar_filings` Space (`https://voxell.ai/s/sec_edgar_filings/mcp`, `2,010` SEC Form 10-K and 10-Q filings) with Voxell Forge's keyless `forge_xray_audit` cross-document contradiction scanner (`https://api.voxell.ai/mcp`). Zero API key, zero Python environment, and zero local vector database required.
 
-- **Interactive Live MCP Demo:** [https://voxell.ai/mcp/#mcp-live-demo](https://voxell.ai/mcp/#mcp-live-demo)
-- **SEC & Public Corpus Retrieval Receipts (`91%` Top-1 on SEC):** [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/)
+- **1-Click Auto-Executing SEC 10-K MCP Proof:** [https://voxell.ai/mcp/?space=sec_edgar_filings&q=NVIDIA+Level+3+equity+derivative+warrant+fair+value+gains#mcp-live-demo](https://voxell.ai/mcp/?space=sec_edgar_filings&q=NVIDIA+Level+3+equity+derivative+warrant+fair+value+gains#mcp-live-demo)
+- **SEC & Public Corpus Retrieval Receipts (`93.5%` answer@1, `97%` answer@3 on SEC):** [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/)
 - **Public Documentation Truth Auditor:** [https://voxell.ai/audit/](https://voxell.ai/audit/)
 
 ## 30-Second Setup

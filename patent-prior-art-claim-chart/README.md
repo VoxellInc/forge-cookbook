@@ -2,8 +2,8 @@
 
 Drop-in HTTP MCP starter kit for **Claude Code**, **Cursor**, and **OpenAI Codex CLI** that searches across both verified USPTO patents (`https://voxell.ai/s/uspto_patents/mcp`, `4,008` patent documents) and federal non-patent literature on the NASA Technical Reports Server (`https://voxell.ai/s/nasa_technical_reports/mcp`, `1,210` reports), paired with `forge_xray_audit` (`https://api.voxell.ai/mcp`) for draft specification vs claim consistency checks.
 
-- **Interactive Live MCP Demo:** [https://voxell.ai/mcp/#mcp-live-demo](https://voxell.ai/mcp/#mcp-live-demo)
-- **USPTO (`86.5%` Top-1) & NASA NTRS Retrieval Receipts:** [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/)
+- **1-Click Auto-Executing USPTO & NASA MCP Proofs:** [Run USPTO Electromigration Proof](https://voxell.ai/mcp/?space=uspto_patents&q=Black%27s+equation+electromigration+mean+time+to+failure+current+density#mcp-live-demo) | [Run NASA Cryogenic Boil-Off Proof](https://voxell.ai/mcp/?space=nasa_technical_reports&q=cryogenic+liquid+hydrogen+zero+boil-off+active+cooling#mcp-live-demo)
+- **USPTO (`90%` answer@1, `97%` answer@3) & NASA NTRS (`78.4%` answer@1, `92%` answer@3) Retrieval Receipts:** [https://voxell.ai/retrieval/](https://voxell.ai/retrieval/)
 - **Public Documentation Truth Auditor:** [https://voxell.ai/audit/](https://voxell.ai/audit/)
 
 ## 30-Second Setup
