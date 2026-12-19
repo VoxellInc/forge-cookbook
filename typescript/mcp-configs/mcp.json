@@ -1,12 +1,19 @@
 {
   "mcpServers": {
-    "voxell-forge-try": {
-      "url": "https://api.voxell.ai/mcp/try"
+    "voxell-forge": {
+      "type": "http",
+      "url": "https://api.voxell.ai/mcp"
     },
     "sec-edgar-filings": {
-      "url": "https://api.voxell.ai/s/sec_edgar_filings/mcp"
+      "type": "http",
+      "url": "https://voxell.ai/s/sec_edgar_filings/mcp"
+    },
+    "vciy": {
+      "type": "http",
+      "url": "https://app.vciy.com/api/v1/mcp"
     },
     "voxell-forge-private": {
+      "type": "http",
       "url": "https://api.voxell.ai/mcp",
       "headers": {
         "Authorization": "Bearer ${FORGE_API_KEY}"

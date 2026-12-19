@@ -202,3 +202,105 @@ func TestLiveKeylessEndpoints(t *testing.T) {
 		t.Fatalf("expected HTTP 200 with search_verified_docs tool, got HTTP %d: %s", resp3.StatusCode, string(raw3))
 	}
 }
+
+func TestMCPStarterTemplatesValid(t *testing.T) {
+	type mcpServer struct {
+		Type string `json:"type"`
+		URL  string `json:"url"`
+	}
+	type mcpConfig struct {
+		MCPServers map[string]mcpServer `json:"mcpServers"`
+	}
+
+	starters := []struct {
+		dir       string
+		wantURLs  []string
+		wantTool  string
+		probeURL  string
+	}{
+		{
+			dir:      "sec-equity-diligence",
+			wantURLs: []string{"https://voxell.ai/s/sec_edgar_filings/mcp", "https://api.voxell.ai/mcp"},
+			wantTool: `"forge_xray_audit"`,
+			probeURL: "https://api.voxell.ai/mcp",
+		},
+		{
+			dir:      "patent-prior-art-claim-chart",
+			wantURLs: []string{"https://voxell.ai/s/uspto_patents/mcp", "https://voxell.ai/s/nasa_technical_reports/mcp"},
+			wantTool: `"search_verified_docs"`,
+			probeURL: "https://voxell.ai/s/uspto_patents/mcp",
+		},
+		{
+			dir:      "cve-kev-patch-triage",
+			wantURLs: []string{"https://app.vciy.com/api/v1/mcp"},
+			wantTool: `"vciy_lookup_cve"`,
+			probeURL: "https://app.vciy.com/api/v1/mcp",
+		},
+	}
+
+	client := &http.Client{Timeout: 25 * time.Second}
+	for _, st := range starters {
+		dirPath := filepath.Join("..", st.dir)
+		for _, reqFile := range []string{".mcp.json", "CLAUDE.md", "README.md"} {
+			fp := filepath.Join(dirPath, reqFile)
+			info, err := os.Stat(fp)
+			if err != nil || info.Size() < 32 {
+				t.Fatalf("%s/%s missing or too small: %v", st.dir, reqFile, err)
+			}
+		}
+
+		rawMCP, err := os.ReadFile(filepath.Join(dirPath, ".mcp.json"))
+		if err != nil {
+			t.Fatalf("read %s/.mcp.json: %v", st.dir, err)
+		}
+		var cfg mcpConfig
+		if err := json.Unmarshal(rawMCP, &cfg); err != nil {
+			t.Fatalf("parse %s/.mcp.json: %v", st.dir, err)
+		}
+		if len(cfg.MCPServers) == 0 {
+			t.Fatalf("%s/.mcp.json has empty mcpServers", st.dir)
+		}
+
+		gotURLs := make(map[string]bool)
+		for name, srv := range cfg.MCPServers {
+			if srv.Type != "http" {
+				t.Errorf("%s/.mcp.json server %q expected type=\"http\", got %q", st.dir, name, srv.Type)
+			}
+			if strings.Contains(srv.URL, "app.vciy.com/mcp") {
+				t.Errorf("%s/.mcp.json server %q uses stale URL %q", st.dir, name, srv.URL)
+			}
+			gotURLs[srv.URL] = true
+		}
+		for _, want := range st.wantURLs {
+			if !gotURLs[want] {
+				t.Errorf("%s/.mcp.json missing required endpoint %q (got %v)", st.dir, want, gotURLs)
+			}
+		}
+
+		if os.Getenv("SKIP_LIVE_API") == "1" {
+			continue
+		}
+		mcpBody, _ := json.Marshal(map[string]any{
+			"jsonrpc": "2.0",
+			"id":      1,
+			"method":  "tools/list",
+			"params":  map[string]any{},
+		})
+		req, _ := http.NewRequest(http.MethodPost, st.probeURL, bytes.NewReader(mcpBody))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json, text/event-stream")
+		resp, err := client.Do(req)
+		if err != nil {
+			t.Fatalf("%s live probe %s: %v", st.dir, st.probeURL, err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode == http.StatusTooManyRequests && (strings.Contains(string(body), `"rate_limited"`) || strings.Contains(string(body), `"anonymous_rate_limited"`)) {
+			t.Logf("%s live probe rate-limited (HTTP 429 verified)", st.dir)
+			continue
+		}
+		if resp.StatusCode != 200 || !strings.Contains(string(body), st.wantTool) {
+			t.Fatalf("%s live probe %s expected HTTP 200 containing %s, got HTTP %d: %s", st.dir, st.probeURL, st.wantTool, resp.StatusCode, string(body))
+		}
+	}
+}

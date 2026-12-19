@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "sec-edgar-filings": {
+      "type": "http",
+      "url": "https://voxell.ai/s/sec_edgar_filings/mcp"
+    },
+    "voxell-forge": {
+      "type": "http",
+      "url": "https://api.voxell.ai/mcp"
+    }
+  }
+}

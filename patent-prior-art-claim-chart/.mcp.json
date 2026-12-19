@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "uspto-patents": {
+      "type": "http",
+      "url": "https://voxell.ai/s/uspto_patents/mcp"
+    },
+    "nasa-technical-reports": {
+      "type": "http",
+      "url": "https://voxell.ai/s/nasa_technical_reports/mcp"
+    },
+    "voxell-forge": {
+      "type": "http",
+      "url": "https://api.voxell.ai/mcp"
+    }
+  }
+}

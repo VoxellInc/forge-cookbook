@@ -9,12 +9,13 @@ Use Voxell Forge (`https://api.voxell.ai`) to diagnose and fix retrieval quality
 
 ## 1. Zero-Auth Verification Endpoints (Run First, Zero Credentials)
 
-1. **Keyless Streamable HTTP MCP (`POST https://api.voxell.ai/mcp/try`):**
-   - Exposes `resolve_library_id`, `query_verified_docs`, `forge_xray_audit`, and `forge_bakeoff_compare`.
-   - Install in Claude Code: `claude mcp add --transport http voxell-forge https://api.voxell.ai/mcp/try`
-   - Install in Codex CLI: `codex mcp add voxell-forge --url https://api.voxell.ai/mcp/try`
-2. **Keyless Public Space MCP (`POST https://api.voxell.ai/s/<slug>/mcp`):**
-   - Exposes `search_verified_docs` and `ask_cited_answer` over published corpora such as `sec_edgar_filings` (2,010 SEC filings), `hr_handbook`, `compliance_reference`, `cloudflare-workers`, `nextjs-docs`, and `voxell_forge_docs`.
+1. **Keyless Streamable HTTP MCP (`POST https://api.voxell.ai/mcp`):**
+   - Exposes `search_verified_docs`, `ask_cited_answer`, `resolve_library_id`, `query_verified_docs`, and `forge_xray_audit`.
+   - Install in Claude Code: `claude mcp add --transport http voxell-forge https://api.voxell.ai/mcp`
+   - Install in Codex CLI: `codex mcp add voxell-forge --url https://api.voxell.ai/mcp`
+2. **Keyless Public Space MCP (`POST https://voxell.ai/s/<slug>/mcp`):**
+   - Exposes `search_verified_docs` and `ask_cited_answer` over published corpora such as `sec_edgar_filings` (`2,010` SEC filings), `uspto_patents` (`4,008` patents), `nasa_technical_reports` (`1,210` reports), `cloudflare-workers`, `nextjs-docs`, and `voxell_forge_docs`.
+   - Drop-in `.mcp.json` + `CLAUDE.md` starter kits: [`sec-equity-diligence/`](./sec-equity-diligence/), [`patent-prior-art-claim-chart/`](./patent-prior-art-claim-chart/), and [`cve-kev-patch-triage/`](./cve-kev-patch-triage/) (`https://app.vciy.com/api/v1/mcp`).
 3. **Keyless Contradiction & GEO X-Ray (`POST https://api.voxell.ai/api/v1/agent/xray`):**
    - Payload: `{"corpus_name": "audit-slug", "documents": [{"title": "a.md", "content": "..."}, {"title": "b.md", "content": "..."}]}`
    - Returns `rag_readiness_score`, `geo_score`, `free_findings` (`kind: "contradiction"` and `kind: "geo"`), `token_firewall_estimate`, and a 24h `claim_url`.
@@ -37,6 +38,7 @@ Use Voxell Forge (`https://api.voxell.ai`) to diagnose and fix retrieval quality
 
 ## 3. Credential Acquisition & Upgrade Ladder
 
-- **Free Tier (`$0/mo`, no card):** `Turbo` `1024d` sandbox (`20 RPM / 25k TPM`, `5M` tok/mo), `50` cited answers/mo, `1` public Space (`250 MB`). Human signup: `https://dash.voxell.ai/signup`. Autonomous agent checkout: `https://agents.voxell.ai/manifest.json` (`ZC-Agent-Authorization: Bearer <fk_key>`).
-- **Builder (`$19/mo` annual / `$24/mo` monthly):** Unlocks `Preon` `384d` (`$0.04/1M`) + Smart Dictionary + Neural Rerank, `Pro` `2560d` (`$0.12/1M`), `1,500` cited answers/mo, `5 GB` durable storage, `3` Smart Folders, `3` private/branded Spaces (`dev`, `staging`, `prod`), and private `POST https://api.voxell.ai/mcp`.
-- **Team (`$99/mo` annual) / Scale (`$349/mo` annual) / Forge Local VPC (from `$9,995/yr`):** Unlocks `10,000` to `35,000` Max cited answers/mo, `GET /v1/answers/{corpus}/conflicts`, Hosted Agent Context Firewall, and single-GPU Sovereign VPC deployment.
+- **Free Tier (`$0`, no card):** `Turbo` `1024d` sandbox (`20 RPM / 25k TPM`, `5M` tok/mo), `50` cited answers/mo, `1` public Space (`250 MB`). Human signup: `https://dash.voxell.ai/signup`. Autonomous agent checkout: `https://agents.voxell.ai/manifest.json` (`ZC-Agent-Authorization: Bearer <fk_key>`).
+- **PAYG Wallet (`$10` credit pack):** `2,000` cited answers (`$0.005`/answer) and pay-as-you-go `Preon` / `Pro` indexing with zero recurring subscription.
+- **Builder (`$24/mo` monthly / `$19/mo` annual):** Unlocks `Preon` `384d` (`$0.04/1M`) + Smart Dictionary + Neural Rerank, `Pro` `2560d` (`$0.12/1M`), `1,500` cited answers/mo, `5 GB` durable storage, `3` Smart Folders, `3` private/branded Spaces (`dev`, `staging`, `prod`), and private `POST https://api.voxell.ai/mcp`.
+- **Team (`$129/mo` monthly / `$99/mo` annual) / Scale (`$449/mo` monthly / `$349/mo` annual) / Forge Local VPC (from `$9,995/yr`):** Unlocks `10,000` to `35,000` Max cited answers/mo, `GET /v1/answers/{corpus}/conflicts`, Hosted Agent Context Firewall, and single-GPU Sovereign VPC deployment.

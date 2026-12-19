@@ -10,9 +10,9 @@
 //
 //   - Voxell Forge Platform: https://voxell.ai/forge/
 //   - Cookbook Guides Hub: https://voxell.ai/forge/guides/
-//   - Streamable HTTP MCP Directory: https://voxell.ai/mcp/
+//   - Streamable HTTP MCP Live Demo: https://voxell.ai/mcp/#mcp-live-demo
 //   - AI Documentation Truth Audit: https://voxell.ai/audit/
-//   - arXiv Scientific Papers Retrieval Benchmark: https://voxell.ai/retrieval/arxiv-papers/
+//   - Public Retrieval Benchmarks & Receipts: https://voxell.ai/retrieval/
 //   - Trust & Reliability Attestation: https://voxell.ai/trust/
 //
 // # Companion Vulnerability & VEX Surfaces
@@ -21,5 +21,5 @@
 //   - Live CISA KEV Catalog: https://vciy.com/kev
 //   - CycloneDX & OpenVEX Audit Gate: https://vciy.com/vex
 //   - Multi-Authority CVE Conflict Scoreboard: https://vciy.com/scoreboard
-//   - vciy Streamable HTTP MCP Server: https://vciy.com/mcp
+//   - vciy Streamable HTTP MCP Endpoint: https://app.vciy.com/api/v1/mcp
 package cookbook
